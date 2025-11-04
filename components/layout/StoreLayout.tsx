@@ -1,12 +1,12 @@
 import { ReactNode } from 'react'
 import { ArrowLeft, Search, ShoppingCart, User, Globe } from 'lucide-react'
 import Link from 'next/link'
-import { Database } from '@/lib/supabase/types'
+import { Tenant, Category } from '@/lib/supabase/types'
 import { CartButton } from '@/components/shop/CartButton'
 import { CartSidebar } from '@/components/shop/CartSidebar'
 
-type DbTenant = Database['public']['Tables']['tenants']['Row']
-type DbCategory = Database['public']['Tables']['categories']['Row']
+type DbTenant = Tenant
+type DbCategory = Category
 
 interface StoreLayoutProps {
   children: ReactNode
@@ -22,64 +22,57 @@ export function StoreLayout({ children, tenant, categories = [], locale = 'fr' }
   return (
     <div className={`min-h-screen bg-gray-50 ${isRTL ? 'rtl' : 'ltr'}`}>
       {/* Header */}
-      <header className="bg-white shadow-sm border-b sticky top-0 z-50">
+      <header className="bg-white shadow-md sticky top-0 z-50">
         <div className="max-w-6xl mx-auto px-4 py-3">
-          <div className={`flex items-center justify-between ${isRTL ? 'flex-row-reverse' : ''}`}>
-            {/* Left side - Back button and Store name */}
-            <div className={`flex items-center gap-3 ${isRTL ? 'flex-row-reverse' : ''}`}>
-              <Link
-                href="/"
-                className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-                aria-label={locale === 'ar' ? 'العودة للصفحة الرئيسية' : 'Retour à l\'accueil'}
-              >
-                <ArrowLeft className={`w-5 h-5 text-gray-600 ${isRTL ? 'rotate-180' : ''}`} />
-              </Link>
-              <div>
-                <h1 className="text-xl font-bold text-gray-900" style={{ color: tenant.primary_color }}>
-                  {storeName}
-                </h1>
-                {tenant.address && (
-                  <p className="text-sm text-gray-500 max-w-xs truncate">
-                    {tenant.address}
-                  </p>
-                )}
+          {/* Top Row - Logo, Search, Actions */}
+          <div className={`flex items-center gap-4 ${isRTL ? 'flex-row-reverse' : ''}`}>
+            {/* Store Logo/Name */}
+            <Link href="/" className={`flex items-center gap-2 ${isRTL ? 'flex-row-reverse' : ''}`}>
+              <div className="w-10 h-10 bg-gradient-to-br from-green-400 to-green-600 rounded-xl flex items-center justify-center">
+                <span className="text-white font-bold text-lg">{storeName.charAt(0)}</span>
+              </div>
+              <h1 className="text-lg font-bold text-gray-900 hidden md:block">
+                {storeName}
+              </h1>
+            </Link>
+
+            {/* Search Bar - Expanded */}
+            <div className="flex-1 max-w-2xl">
+              <div className={`flex items-center gap-2 bg-gray-100 rounded-full px-4 py-2 hover:bg-gray-200 transition-colors ${isRTL ? 'flex-row-reverse' : ''}`}>
+                <Search className="w-5 h-5 text-gray-500" />
+                <input
+                  type="text"
+                  placeholder={locale === 'ar' ? 'ابحث عن المنتجات...' : 'Rechercher des produits...'}
+                  className={`flex-1 bg-transparent outline-none text-gray-700 placeholder-gray-500 ${isRTL ? 'text-right' : 'text-left'}`}
+                />
               </div>
             </div>
 
             {/* Right side - Actions */}
             <div className={`flex items-center gap-2 ${isRTL ? 'flex-row-reverse' : ''}`}>
-              {/* Language Toggle */}
-              <div className="flex items-center gap-1">
+              {/* Language Toggle - Compact */}
+              <div className="hidden md:flex items-center gap-1 bg-gray-100 rounded-full p-1">
                 <Link
                   href={`/stores/${tenant.slug}?locale=fr`}
-                  className={`px-3 py-1 text-sm rounded transition-colors ${
+                  className={`px-3 py-1 text-xs rounded-full transition-colors ${
                     locale === 'fr'
-                      ? 'bg-blue-600 text-white'
-                      : 'text-gray-600 hover:bg-gray-100'
+                      ? 'bg-white text-gray-900 shadow-sm'
+                      : 'text-gray-600 hover:text-gray-900'
                   }`}
                 >
-                  Français
+                  Fr
                 </Link>
                 <Link
                   href={`/stores/${tenant.slug}?locale=ar`}
-                  className={`px-3 py-1 text-sm rounded transition-colors ${
+                  className={`px-3 py-1 text-xs rounded-full transition-colors ${
                     locale === 'ar'
-                      ? 'bg-blue-600 text-white'
-                      : 'text-gray-600 hover:bg-gray-100'
+                      ? 'bg-white text-gray-900 shadow-sm'
+                      : 'text-gray-600 hover:text-gray-900'
                   }`}
                 >
-                  العربية
+                  ع
                 </Link>
               </div>
-
-              {/* Search */}
-              <Link
-                href={`/stores/${tenant.slug}/search?locale=${locale}`}
-                className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-                aria-label={locale === 'ar' ? 'البحث' : 'Rechercher'}
-              >
-                <Search className="w-5 h-5 text-gray-600" />
-              </Link>
 
               {/* Cart */}
               <CartButton tenantId={tenant.id} locale={locale} />
@@ -94,29 +87,6 @@ export function StoreLayout({ children, tenant, categories = [], locale = 'fr' }
               </Link>
             </div>
           </div>
-
-          {/* Quick category navigation */}
-          {categories.length > 0 && (
-            <div className="mt-3 border-t pt-3">
-              <div className={`flex gap-4 overflow-x-auto scrollbar-hide ${isRTL ? 'flex-row-reverse' : ''}`}>
-                {categories.slice(0, 6).map((category) => {
-                  const categoryName = locale === 'ar'
-                    ? (category.name_ar || category.name)
-                    : (category.name_fr || category.name)
-
-                  return (
-                    <Link
-                      key={category.id}
-                      href={`/stores/${tenant.slug}/category/${category.slug}?locale=${locale}`}
-                      className="px-3 py-1 bg-gray-100 hover:bg-gray-200 rounded-full text-sm text-gray-700 whitespace-nowrap transition-colors"
-                    >
-                      {categoryName}
-                    </Link>
-                  )
-                })}
-              </div>
-            </div>
-          )}
         </div>
       </header>
 

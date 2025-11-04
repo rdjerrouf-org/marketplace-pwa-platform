@@ -1,11 +1,29 @@
 {
   "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "C:\\Users\\rdjer\\grocery-pwa-platform"
+      ]
+    },
+
+    "postgresql": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-postgres",
+        "postgresql://postgres:postgres@127.0.0.1:54322/postgres"
+      ]
+    },
+
     "chrome-devtools": {
       "command": "npx",
       "args": [
         "chrome-devtools-mcp@latest",
-        "--browserUrl",
-        "http://127.0.0.1:9222"
+        "--isolated",
+        "--viewport", "1280x720"
       ]
     },
 
