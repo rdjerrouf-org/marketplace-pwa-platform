@@ -37,34 +37,59 @@ const resetPasswordSchema = z.object({
 })
 
 export async function signIn(formData: FormData) {
+  console.log('🟦 Server: signIn action called')
   try {
-    const validatedData = signInSchema.parse({
+    const rawData = {
       email: formData.get('email'),
       password: formData.get('password'),
       tenantSlug: formData.get('tenantSlug'),
       redirectTo: formData.get('redirectTo'),
-    })
+    }
+    console.log('🟦 Server: Raw data:', { ...rawData, password: '***' })
 
-    const supabase = createServerActionClient()
+    const validatedData = signInSchema.parse(rawData)
+    console.log('🟦 Server: Validation passed')
 
-    const { error } = await supabase.auth.signInWithPassword({
+    const supabase = await createServerActionClient()
+    console.log('🟦 Server: Supabase client created')
+
+    const { data, error } = await supabase.auth.signInWithPassword({
       email: validatedData.email,
       password: validatedData.password,
     })
 
+    console.log('🟦 Server: Auth response:', {
+      hasUser: !!data?.user,
+      userId: data?.user?.id,
+      hasSession: !!data?.session,
+      error: error?.message
+    })
+
     if (error) {
+      console.error('🔴 Server: Sign in failed:', error.message)
       return { success: false, error: error.message }
     }
 
+    console.log('🟦 Server: Sign in successful, revalidating...')
     revalidatePath('/', 'layout')
 
     const destination = validatedData.redirectTo || `/stores/${validatedData.tenantSlug}`
+    console.log('🟦 Server: Redirecting to:', destination)
     redirect(destination)
 
   } catch (error) {
+    // Handle Next.js redirect - this is normal behavior
+    if (error && typeof error === 'object' && 'digest' in error && typeof error.digest === 'string' && error.digest.startsWith('NEXT_REDIRECT')) {
+      console.log('🟢 Server: Redirect initiated (this is expected)')
+      throw error // Re-throw redirect errors to let Next.js handle them
+    }
+
     if (error instanceof z.ZodError) {
+      console.error('🔴 Server: Validation error:', error.errors)
       return { success: false, error: 'Validation failed', errors: error.errors }
     }
+
+    console.error('🔴 Server: Sign in error:', error)
     return { success: false, error: 'An unexpected error occurred' }
   }
 }
@@ -82,7 +107,7 @@ export async function signUp(formData: FormData) {
 
     const validatedData = signUpSchema.parse(rawData)
 
-    const supabase = createServerActionClient()
+    const supabase = await createServerActionClient()
 
     // Get tenant info first
     const { data: tenant } = await supabase
@@ -116,7 +141,7 @@ export async function signUp(formData: FormData) {
 
   } catch (error) {
     // Handle Next.js redirect - this is normal behavior
-    if (error?.message === 'NEXT_REDIRECT') {
+    if (error && typeof error === 'object' && 'digest' in error && typeof error.digest === 'string' && error.digest.startsWith('NEXT_REDIRECT')) {
       throw error // Re-throw redirect errors to let Next.js handle them
     }
 
@@ -124,6 +149,7 @@ export async function signUp(formData: FormData) {
       return { success: false, error: 'Validation failed', errors: error.errors }
     }
 
+    console.error('Sign up error:', error)
     return { success: false, error: 'An unexpected error occurred' }
   }
 }
@@ -136,7 +162,7 @@ export async function forgotPassword(formData: FormData) {
       redirectTo: formData.get('redirectTo'),
     })
 
-    const supabase = createServerActionClient()
+    const supabase = await createServerActionClient()
 
     // Get tenant info first to validate
     const { data: tenant } = await supabase
@@ -179,7 +205,7 @@ export async function resetPassword(formData: FormData) {
       redirectTo: formData.get('redirectTo'),
     })
 
-    const supabase = createServerActionClient()
+    const supabase = await createServerActionClient()
 
     const { error } = await supabase.auth.updateUser({
       password: validatedData.password
@@ -195,15 +221,22 @@ export async function resetPassword(formData: FormData) {
     redirect(destination)
 
   } catch (error) {
+    // Handle Next.js redirect - this is normal behavior
+    if (error && typeof error === 'object' && 'digest' in error && typeof error.digest === 'string' && error.digest.startsWith('NEXT_REDIRECT')) {
+      throw error // Re-throw redirect errors to let Next.js handle them
+    }
+
     if (error instanceof z.ZodError) {
       return { success: false, error: 'Validation failed', errors: error.errors }
     }
+
+    console.error('Reset password error:', error)
     return { success: false, error: 'An unexpected error occurred' }
   }
 }
 
 export async function signOut() {
-  const supabase = createServerActionClient()
+  const supabase = await createServerActionClient()
 
   const { error } = await supabase.auth.signOut()
 

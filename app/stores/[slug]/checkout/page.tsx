@@ -1,7 +1,6 @@
 import { createServerClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
-import { CheckoutForm } from '@/components/shop/CheckoutForm'
-import { getTranslations } from 'next-intl/server'
+import { CheckoutPageClient } from './CheckoutPageClient'
 
 interface CheckoutPageProps {
   params: Promise<{
@@ -15,9 +14,8 @@ interface CheckoutPageProps {
 export default async function CheckoutPage({ params, searchParams }: CheckoutPageProps) {
   const resolvedParams = await params
   const resolvedSearchParams = await searchParams
-  const locale = (resolvedSearchParams.locale || 'ar') as 'fr' | 'ar'
-  const t = await getTranslations({ locale, namespace: 'checkout' })
-  const supabase = createServerClient()
+  const locale = (resolvedSearchParams.locale || 'fr') as 'fr' | 'ar'
+  const supabase = await createServerClient()
 
   // Check authentication
   const { data: { user } } = await supabase.auth.getUser()
@@ -64,29 +62,17 @@ export default async function CheckoutPage({ params, searchParams }: CheckoutPag
     .eq('user_id', user.id)
     .eq('tenant_id', tenant.id)
 
-  if (!cartItems || cartItems.length === 0) {
-    redirect(`/stores/${resolvedParams.slug}`)
-  }
-
-  const isRTL = locale === 'ar'
+  // Note: We no longer redirect if cart is empty here, because we'll sync
+  // the localStorage cart to the database first via CheckoutPageClient
+  // The user will see their cart items after the sync completes
 
   return (
-    <div className={`min-h-screen bg-gray-50 py-8 ${isRTL ? 'text-right' : 'text-left'}`} dir={isRTL ? 'rtl' : 'ltr'}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl mx-auto lg:max-w-none">
-          <h1 className="text-3xl font-bold text-gray-900 mb-8">
-            {locale === 'ar' ? 'إتمام الطلب' : 'Finaliser la commande'}
-          </h1>
-
-          <CheckoutForm
-            tenant={tenant}
-            cartItems={cartItems}
-            userProfile={profile}
-            locale={locale}
-          />
-        </div>
-      </div>
-    </div>
+    <CheckoutPageClient
+      tenant={tenant}
+      cartItems={cartItems || []}
+      userProfile={profile}
+      locale={locale}
+    />
   )
 }
 

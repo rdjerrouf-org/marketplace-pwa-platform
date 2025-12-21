@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { QueryProvider } from '@/lib/providers/query-provider'
@@ -13,6 +13,14 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  themeColor: "#10B981",
+}
 
 export const metadata: Metadata = {
   title: "Grocery PWA Platform",
@@ -30,16 +38,9 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Grocery PWA Platform" }],
   icons: {
-    icon: "/images/icon-192x192.png",
-    apple: "/images/icon-192x192.png",
+    icon: "/images/icon-192x192.svg",
+    apple: "/images/icon-192x192.svg",
   },
-  viewport: {
-    width: "device-width",
-    initialScale: 1,
-    maximumScale: 1,
-    userScalable: false,
-  },
-  themeColor: "#10B981",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
@@ -64,9 +65,6 @@ export default function RootLayout({
         <link rel="dns-prefetch" href="//images.unsplash.com" />
         <link rel="dns-prefetch" href="//fonts.googleapis.com" />
         <link rel="dns-prefetch" href="//fonts.gstatic.com" />
-
-        {/* Preload critical resources */}
-        <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}

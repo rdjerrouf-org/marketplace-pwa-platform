@@ -7,7 +7,7 @@ import { AdminLayout } from '@/components/admin/AdminLayout'
 async function createTenant(formData: FormData) {
   'use server'
 
-  const supabase = createServerClient()
+  const supabase = await createServerClient()
 
   const tenantData = {
     slug: formData.get('slug') as string,
@@ -48,7 +48,7 @@ interface Tenant {
 }
 
 export default async function AdminStoresPage() {
-  const supabase = createServerClient()
+  const supabase = await createServerClient()
 
   // Get existing tenants with product counts
   const { data: tenants } = await supabase

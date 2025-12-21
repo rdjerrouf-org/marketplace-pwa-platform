@@ -8,7 +8,7 @@ import Link from 'next/link'
 async function createTenant(formData: FormData) {
   'use server'
 
-  const supabase = createServerClient()
+  const supabase = await createServerClient()
 
   const tenantData = {
     slug: formData.get('slug') as string,

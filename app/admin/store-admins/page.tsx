@@ -1,4 +1,5 @@
 import { createServerClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { revalidatePath } from 'next/cache'
 import { AdminLayout } from '@/components/admin/AdminLayout'
 import { StoreAdminAssignment } from '@/components/admin/StoreAdminAssignment'
@@ -6,7 +7,7 @@ import { StoreAdminAssignment } from '@/components/admin/StoreAdminAssignment'
 async function assignStoreAdmin(formData: FormData) {
   'use server'
 
-  const supabase = createServerClient()
+  const supabase = await createServerClient()
 
   const adminData = {
     user_id: formData.get('user_id') as string,
@@ -39,7 +40,7 @@ async function assignStoreAdmin(formData: FormData) {
 async function removeStoreAdmin(formData: FormData) {
   'use server'
 
-  const supabase = createServerClient()
+  const supabase = await createServerClient()
   const adminId = formData.get('admin_id') as string
 
   const { error } = await supabase
@@ -57,18 +58,14 @@ async function removeStoreAdmin(formData: FormData) {
 }
 
 export default async function StoreAdminsPage() {
-  const supabase = createServerClient()
+  const supabase = await createServerClient()
+  const adminClient = createAdminClient()
 
-  // Get all store admins with user and tenant information
-  const { data: storeAdmins } = await supabase
+  // Get all store admins with tenant information (FIXED: removed broken profiles join)
+  const { data: storeAdminsRaw } = await supabase
     .from('store_admins')
     .select(`
       *,
-      profiles!inner(
-        id,
-        email,
-        full_name
-      ),
       tenants!inner(
         id,
         slug,
@@ -86,11 +83,35 @@ export default async function StoreAdminsPage() {
     .eq('is_active', true)
     .order('name')
 
-  // Get all users (profiles) for assignment dropdown
-  const { data: profiles } = await supabase
-    .from('profiles')
-    .select('id, email, full_name')
-    .order('email')
+  // FIXED: Get all users from auth.users (profiles table doesn't have email)
+  const { data: usersData } = await adminClient.auth.admin.listUsers()
+
+  // Format users for dropdown
+  const profiles = usersData?.users.map(user => ({
+    id: user.id,
+    email: user.email || '',
+    name: user.user_metadata?.name || user.user_metadata?.full_name || user.email?.split('@')[0] || 'Unknown',
+  })) || []
+
+  // FIXED: Merge store admins with user emails from auth.users
+  const userEmailMap = new Map(
+    usersData?.users.map(u => [
+      u.id,
+      {
+        email: u.email || '',
+        name: u.user_metadata?.name || u.user_metadata?.full_name || u.email?.split('@')[0] || 'Unknown'
+      }
+    ])
+  )
+
+  const storeAdmins = storeAdminsRaw?.map(admin => ({
+    ...admin,
+    profiles: {
+      id: admin.user_id,
+      email: userEmailMap.get(admin.user_id)?.email || '',
+      full_name: userEmailMap.get(admin.user_id)?.name || '',
+    }
+  })) || []
 
   return (
     <AdminLayout>
@@ -121,7 +142,7 @@ export default async function StoreAdminsPage() {
                   <option value="">Select a user...</option>
                   {profiles?.map((profile) => (
                     <option key={profile.id} value={profile.id}>
-                      {profile.full_name || profile.email} ({profile.email})
+                      {profile.name} ({profile.email})
                     </option>
                   ))}
                 </select>

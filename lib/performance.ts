@@ -249,8 +249,7 @@ export class PerformanceMonitor {
 
     // Preload critical fonts
     const criticalFonts = [
-      '/fonts/inter-var.woff2',
-      // Add other critical fonts
+      // Add critical fonts when needed
     ]
 
     criticalFonts.forEach((font) => {

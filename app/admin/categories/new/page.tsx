@@ -8,7 +8,7 @@ import Link from 'next/link'
 async function createCategory(formData: FormData) {
   'use server'
 
-  const supabase = createServerClient()
+  const supabase = await createServerClient()
 
   const categoryData = {
     name: formData.get('name') as string,
@@ -35,7 +35,7 @@ async function createCategory(formData: FormData) {
 }
 
 export default async function NewCategoryPage() {
-  const supabase = createServerClient()
+  const supabase = await createServerClient()
 
   // Get all tenants for the form
   const { data: tenants } = await supabase

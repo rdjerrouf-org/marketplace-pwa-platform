@@ -6,13 +6,14 @@ import { z } from 'zod'
 
 const cartItemSchema = z.object({
   product_id: z.string().uuid(),
+  tenant_id: z.string().uuid(),
   quantity: z.number().int().positive(),
 })
 
 export async function addToCart(input: z.infer<typeof cartItemSchema>) {
   try {
     const validated = cartItemSchema.parse(input)
-    const supabase = createServerActionClient()
+    const supabase = await createServerActionClient()
 
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) {
@@ -22,7 +23,7 @@ export async function addToCart(input: z.infer<typeof cartItemSchema>) {
     // Check if product is available and in stock
     const { data: product, error: productError } = await supabase
       .from('products')
-      .select('id, stock, is_active')
+      .select('id, stock_quantity, is_active, tenant_id')
       .eq('id', validated.product_id)
       .single()
 
@@ -34,7 +35,7 @@ export async function addToCart(input: z.infer<typeof cartItemSchema>) {
       return { success: false, error: 'Product is not available' }
     }
 
-    if (product.stock < validated.quantity) {
+    if (product.stock_quantity < validated.quantity) {
       return { success: false, error: 'Insufficient stock' }
     }
 
@@ -44,13 +45,14 @@ export async function addToCart(input: z.infer<typeof cartItemSchema>) {
       .select('id, quantity')
       .eq('user_id', user.id)
       .eq('product_id', validated.product_id)
+      .eq('tenant_id', validated.tenant_id)
       .single()
 
     if (existingItem) {
       // Update existing cart item
       const newQuantity = existingItem.quantity + validated.quantity
 
-      if (newQuantity > product.stock) {
+      if (newQuantity > product.stock_quantity) {
         return { success: false, error: 'Insufficient stock for requested quantity' }
       }
 
@@ -69,6 +71,7 @@ export async function addToCart(input: z.infer<typeof cartItemSchema>) {
         .insert({
           user_id: user.id,
           product_id: validated.product_id,
+          tenant_id: validated.tenant_id,
           quantity: validated.quantity,
         })
 
@@ -85,7 +88,6 @@ export async function addToCart(input: z.infer<typeof cartItemSchema>) {
       return {
         success: false,
         error: 'Validation failed',
-        errors: error.errors
       }
     }
 
@@ -95,7 +97,7 @@ export async function addToCart(input: z.infer<typeof cartItemSchema>) {
 
 export async function updateCartItem(itemId: string, quantity: number) {
   try {
-    const supabase = createServerActionClient()
+    const supabase = await createServerActionClient()
 
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) {
@@ -136,7 +138,7 @@ export async function updateCartItem(itemId: string, quantity: number) {
 
 export async function removeFromCart(itemId: string) {
   try {
-    const supabase = createServerActionClient()
+    const supabase = await createServerActionClient()
 
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) {
@@ -163,7 +165,7 @@ export async function removeFromCart(itemId: string) {
 
 export async function clearCart() {
   try {
-    const supabase = createServerActionClient()
+    const supabase = await createServerActionClient()
 
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) {

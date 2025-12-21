@@ -27,7 +27,9 @@ export function SignUpForm({ tenantSlug, locale, redirectTo }: SignUpFormProps) 
 
     try {
       const result = await signUp(formData)
-      if (result && !result.success) {
+      // If we get a result, check for errors
+      // If successful, the redirect will happen and we won't reach this line
+      if (result?.success === false) {
         if (result.errors) {
           // Handle validation errors
           const newFieldErrors: Record<string, string> = {}
@@ -44,10 +46,13 @@ export function SignUpForm({ tenantSlug, locale, redirectTo }: SignUpFormProps) 
         } else {
           setError(result.error || 'Une erreur est survenue')
         }
+        setIsLoading(false)
       }
+      // If result is undefined or success is true, the redirect is happening
     } catch (err) {
+      // Only catch actual errors, not Next.js redirects
+      console.error('Sign up error:', err)
       setError('Une erreur est survenue')
-    } finally {
       setIsLoading(false)
     }
   }
@@ -73,6 +78,7 @@ export function SignUpForm({ tenantSlug, locale, redirectTo }: SignUpFormProps) 
           id="name"
           name="name"
           type="text"
+          autoComplete="name"
           required
           disabled={isLoading}
           className={`w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:opacity-50 ${
@@ -97,6 +103,7 @@ export function SignUpForm({ tenantSlug, locale, redirectTo }: SignUpFormProps) 
           id="email"
           name="email"
           type="email"
+          autoComplete="email"
           required
           disabled={isLoading}
           className={`w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:opacity-50 ${
@@ -121,6 +128,7 @@ export function SignUpForm({ tenantSlug, locale, redirectTo }: SignUpFormProps) 
           id="password"
           name="password"
           type="password"
+          autoComplete="new-password"
           required
           disabled={isLoading}
           className={`w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:opacity-50 ${
@@ -145,6 +153,7 @@ export function SignUpForm({ tenantSlug, locale, redirectTo }: SignUpFormProps) 
           id="confirmPassword"
           name="confirmPassword"
           type="password"
+          autoComplete="new-password"
           required
           disabled={isLoading}
           className={`w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:opacity-50 ${

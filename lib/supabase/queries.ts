@@ -12,7 +12,7 @@ export interface StoreData {
 }
 
 export async function getStoreData(slug: string): Promise<StoreData | null> {
-  const supabase = createServerClient()
+  const supabase = await createServerClient()
 
   // Get tenant by slug
   const { data: tenant, error: tenantError } = await supabase
@@ -59,7 +59,7 @@ export async function getStoreData(slug: string): Promise<StoreData | null> {
 }
 
 export async function getTenantBySlug(slug: string): Promise<DbTenant | null> {
-  const supabase = createServerClient()
+  const supabase = await createServerClient()
 
   const { data: tenant, error } = await supabase
     .from('tenants')
@@ -76,7 +76,7 @@ export async function getTenantBySlug(slug: string): Promise<DbTenant | null> {
 }
 
 export async function getCategoriesByTenant(tenantId: string): Promise<DbCategory[]> {
-  const supabase = createServerClient()
+  const supabase = await createServerClient()
 
   const { data: categories, error } = await supabase
     .from('categories')
@@ -97,7 +97,7 @@ export async function getProductsByCategory(
   tenantId: string,
   categoryId: string
 ): Promise<DbProduct[]> {
-  const supabase = createServerClient()
+  const supabase = await createServerClient()
 
   const { data: products, error } = await supabase
     .from('products')
@@ -119,7 +119,7 @@ export async function searchProducts(
   tenantId: string,
   query: string
 ): Promise<DbProduct[]> {
-  const supabase = createServerClient()
+  const supabase = await createServerClient()
 
   const { data: products, error } = await supabase
     .from('products')
@@ -139,7 +139,7 @@ export async function searchProducts(
 }
 
 export async function getProductById(productId: string): Promise<DbProduct | null> {
-  const supabase = createServerClient()
+  const supabase = await createServerClient()
 
   const { data: product, error } = await supabase
     .from('products')

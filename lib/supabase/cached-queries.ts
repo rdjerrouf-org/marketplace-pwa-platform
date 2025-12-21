@@ -4,7 +4,7 @@ import { createCachedQuery, CACHE_TAGS, CACHE_TIMES } from '../cache'
 // Cached tenant queries
 export const getCachedTenant = createCachedQuery(
   async (slug: string) => {
-    const supabase = createServerClient()
+    const supabase = await createServerClient()
     const { data, error } = await supabase
       .from('tenants')
       .select('*')
@@ -24,7 +24,7 @@ export const getCachedTenant = createCachedQuery(
 
 export const getCachedTenants = createCachedQuery(
   async () => {
-    const supabase = createServerClient()
+    const supabase = await createServerClient()
     const { data, error } = await supabase
       .from('tenants')
       .select('*')
@@ -44,7 +44,7 @@ export const getCachedTenants = createCachedQuery(
 // Cached product queries
 export const getCachedProducts = createCachedQuery(
   async (tenantId: string, categoryId?: string) => {
-    const supabase = createServerClient()
+    const supabase = await createServerClient()
     let query = supabase
       .from('products')
       .select(`
@@ -78,7 +78,7 @@ export const getCachedProducts = createCachedQuery(
 
 export const getCachedProduct = createCachedQuery(
   async (productId: string) => {
-    const supabase = createServerClient()
+    const supabase = await createServerClient()
     const { data, error } = await supabase
       .from('products')
       .select(`
@@ -114,7 +114,7 @@ export const getCachedProduct = createCachedQuery(
 
 export const getCachedFeaturedProducts = createCachedQuery(
   async (tenantId: string, limit: number = 8) => {
-    const supabase = createServerClient()
+    const supabase = await createServerClient()
     const { data, error } = await supabase
       .from('products')
       .select(`
@@ -145,7 +145,7 @@ export const getCachedFeaturedProducts = createCachedQuery(
 
 export const getCachedSearchProducts = createCachedQuery(
   async (tenantId: string, searchTerm: string, limit: number = 20) => {
-    const supabase = createServerClient()
+    const supabase = await createServerClient()
     const { data, error } = await supabase
       .from('products')
       .select(`
@@ -177,7 +177,7 @@ export const getCachedSearchProducts = createCachedQuery(
 // Cached category queries
 export const getCachedCategories = createCachedQuery(
   async (tenantId: string) => {
-    const supabase = createServerClient()
+    const supabase = await createServerClient()
     const { data, error } = await supabase
       .from('categories')
       .select('*')
@@ -197,7 +197,7 @@ export const getCachedCategories = createCachedQuery(
 
 export const getCachedCategory = createCachedQuery(
   async (tenantId: string, slug: string) => {
-    const supabase = createServerClient()
+    const supabase = await createServerClient()
     const { data, error } = await supabase
       .from('categories')
       .select('*')
@@ -219,7 +219,7 @@ export const getCachedCategory = createCachedQuery(
 // Cached user queries
 export const getCachedUserProfile = createCachedQuery(
   async (userId: string) => {
-    const supabase = createServerClient()
+    const supabase = await createServerClient()
     const { data, error } = await supabase
       .from('profiles')
       .select('*')
@@ -239,7 +239,7 @@ export const getCachedUserProfile = createCachedQuery(
 // Cached cart queries
 export const getCachedCartItems = createCachedQuery(
   async (userId: string, tenantId: string) => {
-    const supabase = createServerClient()
+    const supabase = await createServerClient()
     const { data, error } = await supabase
       .from('cart_items')
       .select(`
@@ -271,7 +271,7 @@ export const getCachedCartItems = createCachedQuery(
 // Cached order queries
 export const getCachedUserOrders = createCachedQuery(
   async (userId: string, tenantId?: string) => {
-    const supabase = createServerClient()
+    const supabase = await createServerClient()
     let query = supabase
       .from('orders')
       .select(`
@@ -309,7 +309,7 @@ export const getCachedUserOrders = createCachedQuery(
 
 export const getCachedOrder = createCachedQuery(
   async (orderId: string, userId: string) => {
-    const supabase = createServerClient()
+    const supabase = await createServerClient()
     const { data, error } = await supabase
       .from('orders')
       .select(`
@@ -346,7 +346,7 @@ export const getCachedOrder = createCachedQuery(
 // Admin cached queries
 export const getCachedAllOrders = createCachedQuery(
   async (limit: number = 100) => {
-    const supabase = createServerClient()
+    const supabase = await createServerClient()
     const { data, error } = await supabase
       .from('orders')
       .select(`
@@ -387,7 +387,7 @@ export const getCachedAllOrders = createCachedQuery(
 // Statistics queries
 export const getCachedOrderStats = createCachedQuery(
   async (tenantId?: string) => {
-    const supabase = createServerClient()
+    const supabase = await createServerClient()
     let query = supabase
       .from('orders')
       .select('status, total, created_at')

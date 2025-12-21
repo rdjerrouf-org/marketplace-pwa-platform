@@ -5,7 +5,9 @@ import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import { Button } from '@/components/ui/button'
 import { createOrder } from '@/app/actions/orders'
-import { ShoppingBag, CreditCard, Banknote, MapPin, User, Phone, Mail } from 'lucide-react'
+import { createCheckoutSession } from '@/app/actions/payments'
+import { PaymentMethodSelector } from '@/components/shop/PaymentMethodSelector'
+import { ShoppingBag, MapPin, User, Phone, Mail, Loader2 } from 'lucide-react'
 
 interface CheckoutFormProps {
   tenant: any
@@ -100,26 +102,85 @@ export function CheckoutForm({ tenant, cartItems, userProfile, locale }: Checkou
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    
-    if (!validateForm()) return
+
+    console.log('🛒 CheckoutForm: Starting order submission...')
+    console.log('🛒 CheckoutForm: Cart items count:', cartItems.length)
+    console.log('🛒 CheckoutForm: Subtotal:', subtotal, 'DZD')
+    console.log('🛒 CheckoutForm: Delivery fee:', deliveryFee, 'DZD')
+    console.log('🛒 CheckoutForm: Total:', total, 'DZD')
+
+    if (!validateForm()) {
+      console.error('🔴 CheckoutForm: Form validation failed')
+      console.error('🔴 CheckoutForm: Validation errors:', errors)
+      return
+    }
+
+    console.log('🛒 CheckoutForm: Form validation passed')
+    console.log('🛒 CheckoutForm: Customer data:', {
+      name: formData.customer_name,
+      phone: formData.customer_phone,
+      email: formData.customer_email,
+      wilaya: formData.wilaya,
+      commune: formData.commune,
+      payment_method: formData.payment_method
+    })
 
     setIsSubmitting(true)
 
     try {
-      const result = await createOrder({
+      const orderData = {
         tenant_id: tenant.id,
         tenant_slug: tenant.slug,
         ...formData,
-      })
+      }
+
+      console.log('🛒 CheckoutForm: Calling createOrder action...')
+      console.log('🛒 CheckoutForm: Order data:', orderData)
+
+      const result = await createOrder(orderData)
+
+      console.log('🛒 CheckoutForm: Result received:', result)
 
       if (result.success) {
-        router.push(`/stores/${tenant.slug}/orders/${result.order?.id}?success=true`)
+        console.log('🟢 CheckoutForm: Order created successfully!')
+        console.log('🟢 CheckoutForm: Order ID:', result.order?.id)
+        console.log('🟢 CheckoutForm: Order number:', result.order?.order_number)
+
+        // Check if card payment was selected
+        if (formData.payment_method === 'card') {
+          console.log('💳 CheckoutForm: Card payment selected, initiating Chargily checkout...')
+
+          // Create Chargily checkout session
+          const paymentResult = await createCheckoutSession(result.order.id)
+
+          if (paymentResult.success && paymentResult.checkout_url) {
+            console.log('💳 CheckoutForm: Chargily checkout created, redirecting...')
+            console.log('💳 CheckoutForm: Checkout URL:', paymentResult.checkout_url)
+            // Redirect to Chargily payment page
+            window.location.href = paymentResult.checkout_url
+          } else {
+            console.error('🔴 CheckoutForm: Failed to create Chargily checkout:', paymentResult.error)
+            setErrors({
+              general: paymentResult.error || (locale === 'ar'
+                ? 'فشل في إنشاء جلسة الدفع'
+                : 'Échec de la création de la session de paiement')
+            })
+          }
+        } else {
+          // Cash on delivery - go directly to order page
+          console.log('🟢 CheckoutForm: Cash payment, redirecting to order page...')
+          router.push(`/stores/${tenant.slug}/orders/${result.order?.id}?success=true`)
+        }
       } else {
+        console.error('🔴 CheckoutForm: Order creation failed:', result.error)
         setErrors({ general: result.error || 'Une erreur est survenue' })
       }
     } catch (error) {
+      console.error('🔴 CheckoutForm: Caught error:', error)
+      console.error('🔴 CheckoutForm: Error details:', JSON.stringify(error, null, 2))
       setErrors({ general: locale === 'ar' ? 'حدث خطأ غير متوقع' : 'Une erreur inattendue est survenue' })
     } finally {
+      console.log('🛒 CheckoutForm: Submission complete, resetting loading state')
       setIsSubmitting(false)
     }
   }
@@ -335,38 +396,13 @@ export function CheckoutForm({ tenant, cartItems, userProfile, locale }: Checkou
           </h2>
 
           <div className="mt-4 bg-white rounded-lg shadow p-6">
-            <div className="space-y-4">
-              <div className="flex items-center">
-                <input
-                  id="cash"
-                  name="payment_method"
-                  type="radio"
-                  checked={formData.payment_method === 'cash'}
-                  onChange={() => handleInputChange('payment_method', 'cash')}
-                  className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
-                />
-                <label htmlFor="cash" className={`${isRTL ? 'mr-3' : 'ml-3'} block text-sm font-medium text-gray-700 flex items-center gap-2`}>
-                  <Banknote className="h-5 w-5" />
-                  {locale === 'ar' ? 'الدفع عند الاستلام' : 'Paiement à la livraison'}
-                </label>
-              </div>
-
-              <div className="flex items-center">
-                <input
-                  id="card"
-                  name="payment_method"
-                  type="radio"
-                  checked={formData.payment_method === 'card'}
-                  onChange={() => handleInputChange('payment_method', 'card')}
-                  className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
-                />
-                <label htmlFor="card" className={`${isRTL ? 'mr-3' : 'ml-3'} block text-sm font-medium text-gray-700 flex items-center gap-2`}>
-                  <CreditCard className="h-5 w-5" />
-                  {locale === 'ar' ? 'بطاقة الدفع' : 'Carte de paiement'}
-                  <span className="text-xs text-gray-500">({locale === 'ar' ? 'قريباً' : 'Bientôt disponible'})</span>
-                </label>
-              </div>
-            </div>
+            <PaymentMethodSelector
+              value={formData.payment_method}
+              onChange={(value) => handleInputChange('payment_method', value)}
+              locale={locale}
+              disabled={isSubmitting}
+              showCardOption={tenant.online_payments_enabled || false}
+            />
           </div>
 
           {errors.general && (
@@ -378,14 +414,18 @@ export function CheckoutForm({ tenant, cartItems, userProfile, locale }: Checkou
           <div className="mt-10">
             <Button
               type="submit"
-              disabled={isSubmitting || formData.payment_method === 'card'}
+              disabled={isSubmitting}
               className="w-full"
               size="lg"
             >
-              {isSubmitting
-                ? (locale === 'ar' ? 'جاري المعالجة...' : 'Traitement en cours...')
-                : (locale === 'ar' ? 'تأكيد الطلب' : 'Confirmer la commande')
-              }
+              {isSubmitting ? (
+                <div className="flex items-center justify-center gap-2">
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                  {locale === 'ar' ? 'جاري المعالجة...' : 'Traitement en cours...'}
+                </div>
+              ) : (
+                locale === 'ar' ? 'تأكيد الطلب' : 'Confirmer la commande'
+              )}
             </Button>
           </div>
         </div>

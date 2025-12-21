@@ -22,7 +22,7 @@ interface StoreStats {
 }
 
 async function getStoreStats(tenantId: string): Promise<StoreStats> {
-  const supabase = createServerClient()
+  const supabase = await createServerClient()
 
   // Get products stats for this store
   const { data: products } = await supabase

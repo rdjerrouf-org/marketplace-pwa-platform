@@ -15,7 +15,7 @@ interface OrdersPageProps {
 export default async function OrdersPage({ params, searchParams }: OrdersPageProps) {
   const locale = (searchParams.locale || 'ar') as 'fr' | 'ar'
   const t = await getTranslations('orders')
-  const supabase = createServerClient()
+  const supabase = await createServerClient()
 
   // Check authentication
   const { data: { user } } = await supabase.auth.getUser()

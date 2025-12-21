@@ -7,7 +7,7 @@ import { AdminLayout } from '@/components/admin/AdminLayout'
 async function createCategory(formData: FormData) {
   'use server'
 
-  const supabase = createServerClient()
+  const supabase = await createServerClient()
 
   const categoryData = {
     name: formData.get('name') as string,
@@ -52,7 +52,7 @@ interface Category {
 }
 
 export default async function AdminCategoriesPage() {
-  const supabase = createServerClient()
+  const supabase = await createServerClient()
 
   // Get categories with product counts and tenant info
   const { data: categories } = await supabase

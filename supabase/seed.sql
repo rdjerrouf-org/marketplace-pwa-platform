@@ -1,6 +1,7 @@
--- Insert a test grocery store
+-- Insert test grocery stores
 INSERT INTO tenants (slug, name, name_ar, name_fr, contact_phone, address) VALUES
-('ahmed-grocery', 'Ahmed Grocery Store', 'بقالة أحمد', 'Épicerie Ahmed', '0555123456', '123 Rue de la Liberté, Alger');
+('ahmed-grocery', 'Ahmed Grocery Store', 'بقالة أحمد', 'Épicerie Ahmed', '0555123456', '123 Rue de la Liberté, Alger'),
+('carrefour', 'Carrefour', 'كارفور', 'Carrefour', '0555789012', '456 Avenue Mohamed V, Oran');
 
 -- Get the tenant ID for reference
 DO $$

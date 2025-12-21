@@ -16,7 +16,7 @@ export default async function StoreAdminPage({ params, searchParams }: StoreAdmi
   const resolvedParams = await params
   const resolvedSearchParams = await searchParams
   const locale = (resolvedSearchParams.locale || 'ar') as 'fr' | 'ar'
-  const supabase = createServerClient()
+  const supabase = await createServerClient()
 
   // Check authentication
   const { data: { user } } = await supabase.auth.getUser()

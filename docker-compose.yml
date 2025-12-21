@@ -1,0 +1,98 @@
+version: '3.8'
+
+services:
+  # Next.js Application
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL:-http://localhost:54321}
+        - NEXT_PUBLIC_SUPABASE_ANON_KEY=${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+        - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
+        - NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+        - NEXT_PUBLIC_DEFAULT_LOCALE=${NEXT_PUBLIC_DEFAULT_LOCALE:-ar}
+    container_name: grocery-pwa-app
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL:-http://localhost:54321}
+      - NEXT_PUBLIC_SUPABASE_ANON_KEY=${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
+      - NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+      - NEXT_PUBLIC_DEFAULT_LOCALE=${NEXT_PUBLIC_DEFAULT_LOCALE:-ar}
+    networks:
+      - grocery-network
+    depends_on:
+      - supabase-db
+    restart: unless-stopped
+
+  # Supabase Database (PostgreSQL)
+  supabase-db:
+    image: supabase/postgres:17.0.0.73
+    container_name: grocery-supabase-db
+    ports:
+      - "54322:5432"
+    environment:
+      - POSTGRES_PASSWORD=your-super-secret-and-long-postgres-password
+      - POSTGRES_DB=postgres
+    volumes:
+      - supabase-db-data:/var/lib/postgresql/data
+    networks:
+      - grocery-network
+    restart: unless-stopped
+
+  # Supabase Studio
+  supabase-studio:
+    image: supabase/studio:20241104-d0ee13e
+    container_name: grocery-supabase-studio
+    ports:
+      - "54323:3000"
+    environment:
+      - SUPABASE_URL=http://supabase-kong:8000
+      - SUPABASE_ANON_KEY=${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+      - SUPABASE_SERVICE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
+    networks:
+      - grocery-network
+    depends_on:
+      - supabase-kong
+    restart: unless-stopped
+
+  # Supabase Kong (API Gateway)
+  supabase-kong:
+    image: kong:2.8.1
+    container_name: grocery-supabase-kong
+    ports:
+      - "54321:8000"
+      - "54444:8443"
+    environment:
+      - KONG_DATABASE=off
+      - KONG_DECLARATIVE_CONFIG=/var/lib/kong/kong.yml
+      - KONG_DNS_ORDER=LAST,A,CNAME
+      - KONG_PLUGINS=request-transformer,cors,key-auth,acl
+    volumes:
+      - ./supabase/config/kong.yml:/var/lib/kong/kong.yml:ro
+    networks:
+      - grocery-network
+    restart: unless-stopped
+
+  # Inbucket (Email Testing)
+  inbucket:
+    image: inbucket/inbucket:stable
+    container_name: grocery-inbucket
+    ports:
+      - "54324:9000"  # Web interface
+      - "54325:2500"  # SMTP
+      - "54326:1100"  # POP3
+    networks:
+      - grocery-network
+    restart: unless-stopped
+
+volumes:
+  supabase-db-data:
+    driver: local
+
+networks:
+  grocery-network:
+    driver: bridge

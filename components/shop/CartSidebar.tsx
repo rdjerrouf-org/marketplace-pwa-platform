@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment } from 'react'
+import { Fragment, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Dialog, Transition } from '@headlessui/react'
 import { X, Plus, Minus, ShoppingBag, Trash2 } from 'lucide-react'
@@ -29,16 +29,51 @@ export function CartSidebar({ tenantId, tenantSlug, locale }: CartSidebarProps) 
   const items = getTenantItems(tenantId)
   const total = getTenantTotal(tenantId)
 
+  // Log when cart sidebar opens/closes
+  useEffect(() => {
+    if (isOpen) {
+      console.log('🛒 CartSidebar: Sidebar opened', {
+        itemCount: items.length,
+        total: total,
+        items: items.map(i => ({
+          name: i.product.name,
+          quantity: i.quantity,
+          price: i.product.price
+        }))
+      })
+    } else {
+      console.log('🛒 CartSidebar: Sidebar closed')
+    }
+  }, [isOpen, items, total])
+
   const formatPrice = (price: number) => {
     return `${price.toFixed(2)} DZD`
   }
 
   const handleQuantityChange = (productId: string, newQuantity: number) => {
+    console.log('🛒 CartSidebar: Quantity change in cart', {
+      productId,
+      newQuantity,
+      action: newQuantity <= 0 ? 'remove' : 'update'
+    })
+
     if (newQuantity <= 0) {
       removeItem(productId)
+      console.log('🛒 CartSidebar: Item removed from cart')
     } else {
       updateQuantity(productId, newQuantity)
+      console.log('🛒 CartSidebar: Item quantity updated')
     }
+  }
+
+  const handleCheckout = () => {
+    console.log('🛒 CartSidebar: Checkout button clicked', {
+      itemCount: items.length,
+      total: total,
+      redirectTo: `/stores/${tenantSlug}/checkout?locale=${locale}`
+    })
+    closeCart()
+    router.push(`/stores/${tenantSlug}/checkout?locale=${locale}`)
   }
 
   return (
@@ -165,7 +200,13 @@ export function CartSidebar({ tenantId, tenantSlug, locale }: CartSidebarProps) 
 
                                     <button
                                       type="button"
-                                      onClick={() => removeItem(item.product.id)}
+                                      onClick={() => {
+                                        console.log('🛒 CartSidebar: Remove button clicked', {
+                                          productId: item.product.id,
+                                          productName: locale === 'ar' ? item.product.nameAr || item.product.name : item.product.name
+                                        })
+                                        removeItem(item.product.id)
+                                      }}
                                       className="font-medium text-red-600 hover:text-red-500 flex items-center gap-1"
                                     >
                                       <Trash2 className="h-4 w-4" />
@@ -196,10 +237,7 @@ export function CartSidebar({ tenantId, tenantSlug, locale }: CartSidebarProps) 
                         <div className="mt-6">
                           <Button
                             className="w-full"
-                            onClick={() => {
-                              closeCart()
-                              router.push(`/stores/${tenantSlug}/checkout?locale=${locale}`)
-                            }}
+                            onClick={handleCheckout}
                           >
                             {locale === 'ar' ? 'الدفع' : 'Commander'}
                           </Button>

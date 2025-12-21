@@ -23,7 +23,7 @@ interface Product {
 }
 
 export default async function AdminProductsPage() {
-  const supabase = createServerClient()
+  const supabase = await createServerClient()
 
   // TODO: Re-enable authentication after setting up admin user
   // Check if user is authenticated

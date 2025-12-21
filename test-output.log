@@ -1,0 +1,58 @@
+
+Running 1 test using 1 worker
+
+[1A[2K[1/1] [chromium] › tests/login-and-order.spec.ts:4:7 › Login and Order Flow › User can log in and see the store page
+[1A[2K[chromium] › tests/login-and-order.spec.ts:4:7 › Login and Order Flow › User can log in and see the store page
+🧪 Starting login and order test
+
+[1A[2KBrowser: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+
+[1A[2K🧪 On sign in page
+
+[1A[2K🧪 Filled credentials
+
+[1A[2KBrowser: 🔵 SignInForm: Starting login...
+
+[1A[2KBrowser: 🔵 SignInForm: Tenant slug: ahmed-grocery
+
+[1A[2KBrowser: 🔵 SignInForm: Email: testuser@test.com
+
+[1A[2KBrowser: 🔵 SignInForm: Redirect to: default store page
+
+[1A[2KBrowser: 🔵 SignInForm: Calling signIn action...
+
+[1A[2K🧪 Submitted form
+
+[1A[2KBrowser: 🟢 SignInForm: Redirect detected (login successful!)
+
+[1A[2K✅ Login successful! On store page
+
+[1A[2K📸 Screenshot saved
+
+[1A[2K✅ Verified on store page: http://localhost:3001/stores/ahmed-grocery
+
+[1A[2K✅ Products loaded
+
+[1A[2K✅ Product added to cart
+
+[1A[2K  1) [chromium] › tests/login-and-order.spec.ts:4:7 › Login and Order Flow › User can log in and see the store page 
+
+    TimeoutError: page.waitForSelector: Timeout 5000ms exceeded.
+    Call log:
+    [2m  - waiting for locator('text=Votre Panier') to be visible[22m
+
+
+      50 |     // Open cart
+      51 |     await page.click('button:has-text("Panier")')
+    > 52 |     await page.waitForSelector('text=Votre Panier', { timeout: 5000 })
+         |                ^
+      53 |     console.log('✅ Cart opened')
+      54 |
+      55 |     // Take screenshot of cart
+        at /Users/ryad/grocery-pwa-platform/tests/login-and-order.spec.ts:52:16
+
+    Error Context: test-results/login-and-order-Login-and--8efb8-g-in-and-see-the-store-page-chromium/error-context.md
+
+
+[1A[2K  1 failed
+    [chromium] › tests/login-and-order.spec.ts:4:7 › Login and Order Flow › User can log in and see the store page 

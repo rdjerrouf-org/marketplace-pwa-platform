@@ -39,12 +39,23 @@ export const useCartStore = create<CartState>()(
       isOpen: false,
 
       addItem: (product: Product, tenantId: string, quantity = 1) => {
+        console.log('🛒 Cart Store: Adding item to cart', {
+          productId: product.id,
+          productName: product.name,
+          quantity,
+          tenantId
+        })
+
         set((state) => {
           const existingItem = state.items.find(
             (item) => item.product.id === product.id && item.tenantId === tenantId
           )
 
           if (existingItem) {
+            console.log('🛒 Cart Store: Item already exists, updating quantity', {
+              oldQuantity: existingItem.quantity,
+              newQuantity: existingItem.quantity + quantity
+            })
             // Update quantity if item already exists
             return {
               items: state.items.map((item) =>
@@ -54,6 +65,7 @@ export const useCartStore = create<CartState>()(
               ),
             }
           } else {
+            console.log('🛒 Cart Store: Adding new item to cart')
             // Add new item
             const newItem: CartItem = {
               id: `${product.id}-${tenantId}`,
@@ -67,16 +79,27 @@ export const useCartStore = create<CartState>()(
             }
           }
         })
+
+        const updatedState = get()
+        console.log('🛒 Cart Store: Cart updated', {
+          totalItems: updatedState.items.length,
+          totalQuantity: updatedState.getTotalItems()
+        })
       },
 
       removeItem: (productId: string) => {
+        console.log('🛒 Cart Store: Removing item', { productId })
         set((state) => ({
           items: state.items.filter((item) => item.product.id !== productId),
         }))
+        console.log('🛒 Cart Store: Item removed, total items:', get().items.length)
       },
 
       updateQuantity: (productId: string, quantity: number) => {
+        console.log('🛒 Cart Store: Updating quantity', { productId, quantity })
+
         if (quantity <= 0) {
+          console.log('🛒 Cart Store: Quantity is 0, removing item')
           get().removeItem(productId)
           return
         }
@@ -88,27 +111,34 @@ export const useCartStore = create<CartState>()(
               : item
           ),
         }))
+        console.log('🛒 Cart Store: Quantity updated')
       },
 
       clearCart: () => {
+        console.log('🛒 Cart Store: Clearing entire cart')
         set({ items: [] })
       },
 
       clearTenantCart: (tenantId: string) => {
+        console.log('🛒 Cart Store: Clearing tenant cart', { tenantId })
         set((state) => ({
           items: state.items.filter((item) => item.tenantId !== tenantId),
         }))
       },
 
       toggleCart: () => {
+        const currentState = get().isOpen
+        console.log('🛒 Cart Store: Toggling cart', { wasOpen: currentState, willBeOpen: !currentState })
         set((state) => ({ isOpen: !state.isOpen }))
       },
 
       openCart: () => {
+        console.log('🛒 Cart Store: Opening cart sidebar')
         set({ isOpen: true })
       },
 
       closeCart: () => {
+        console.log('🛒 Cart Store: Closing cart sidebar')
         set({ isOpen: false })
       },
 

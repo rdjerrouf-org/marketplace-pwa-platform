@@ -63,7 +63,7 @@ CREATE POLICY "Tenant Isolation" ON products
 ## Current Project Structure (UPDATED 2025-09-18)
 
 ```
-grucery-pwa-platform/
+grocery-pwa-platform/
 ├── app/                          # Next.js 15 App Router
 │   ├── page.tsx                  # ✅ Homepage (multi-tenant selection)
 │   ├── layout.tsx                # ✅ Root layout
@@ -170,3 +170,67 @@ grucery-pwa-platform/
 - Carrefour Alger: `localhost:3000/stores/carrefour-alger`
 - Admin panel: `localhost:3000/admin`
 - Tenant creation via admin form: ✅ Tested and working
+
+
+### ✅ **App pages structure**
+
+app/
+├── layout.tsx
+├── page.tsx
+├── offline/
+│   └── page.tsx
+├── admin/
+│   ├── page.tsx
+│   ├── products/
+│   │   ├── page.tsx
+│   │   └── new/
+│   │       └── page.tsx
+│   ├── stores/
+│   │   ├── page.tsx
+│   │   └── new/
+│   │       └── page.tsx
+│   ├── store-admins/
+│   │   └── page.tsx
+│   ├── orders/
+│   │   └── page.tsx
+│   ├── categories/
+│   │   ├── page.tsx
+│   │   ├── new/
+│   │   │   └── page.tsx
+│   │   └── [id]/
+│   │       └── edit/
+│   │           └── page.tsx
+├── stores/
+│   └── [slug]/
+│       ├── page.tsx
+│       ├── category/
+│       │   └── [categorySlug]/
+│       │       └── page.tsx
+│       ├── auth/
+│       │   ├── signup/
+│       │   │   └── page.tsx
+│       │   ├── signin/
+│       │   │   └── page.tsx
+│       │   ├── forgot-password/
+│       │   │   └── page.tsx
+│       │   ├── reset-password/
+│       │   │   └── page.tsx
+│       │   └── confirm-email/
+│       │       └── page.tsx
+│       ├── admin/
+│       │   ├── page.tsx
+│       │   ├── products/
+│       │   │   └── page.tsx
+│       │   └── orders/
+│       │       └── page.tsx
+│       ├── product/
+│       │   └── [productId]/
+│       │       └── page.tsx
+│       ├── checkout/
+│       │   └── page.tsx
+│       ├── search/
+│       │   └── page.tsx
+│       ├── orders/
+│       │   ├── page.tsx
+│       │   └── [id]/
+│       │       └── page.tsx

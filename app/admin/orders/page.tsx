@@ -3,7 +3,7 @@ import { AdminOrdersList } from '@/components/admin/AdminOrdersList'
 import { AdminLayout } from '@/components/admin/AdminLayout'
 
 export default async function AdminOrdersPage() {
-  const supabase = createServerClient()
+  const supabase = await createServerClient()
 
   // Get all orders with related data
   const { data: orders } = await supabase

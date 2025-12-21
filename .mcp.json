@@ -5,7 +5,7 @@
       "args": [
         "-y",
         "@modelcontextprotocol/server-filesystem",
-        "C:\\Users\\rdjer\\grocery-pwa-platform"
+        "/Users/ryad/grocery-pwa-platform"
       ]
     },
 
@@ -14,16 +14,15 @@
       "args": [
         "-y",
         "@modelcontextprotocol/server-postgres",
-        "postgresql://postgres:postgres@127.0.0.1:54322/postgres"
+        "postgresql://postgres:***REMOVED***@db.jhewdzpooilvoyzkijkz.supabase.co:5432/postgres"
       ]
     },
 
     "chrome-devtools": {
       "command": "npx",
       "args": [
-        "chrome-devtools-mcp@latest",
-        "--isolated",
-        "--viewport", "1280x720"
+        "-y",
+        "@modelcontextprotocol/server-chrome-devtools"
       ]
     },
 

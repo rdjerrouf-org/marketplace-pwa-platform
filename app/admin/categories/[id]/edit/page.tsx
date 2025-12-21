@@ -7,7 +7,7 @@ import { CategoryForm } from '@/components/admin/CategoryForm'
 async function updateCategory(formData: FormData) {
   'use server'
 
-  const supabase = createServerClient()
+  const supabase = await createServerClient()
   const categoryId = formData.get('id') as string
 
   const categoryData = {
@@ -38,7 +38,7 @@ async function updateCategory(formData: FormData) {
 async function deleteCategory(formData: FormData) {
   'use server'
 
-  const supabase = createServerClient()
+  const supabase = await createServerClient()
   const categoryId = formData.get('id') as string
 
   const { error } = await supabase
@@ -62,7 +62,7 @@ interface CategoryEditPageProps {
 }
 
 export default async function CategoryEditPage({ params }: CategoryEditPageProps) {
-  const supabase = createServerClient()
+  const supabase = await createServerClient()
 
   // Get category details
   const { data: category, error } = await supabase

@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 
 export default async function HomePage() {
-  const supabase = createServerClient()
+  const supabase = await createServerClient()
 
   // Get all active tenants
   const { data: tenants, error } = await supabase

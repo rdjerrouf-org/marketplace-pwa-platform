@@ -18,7 +18,7 @@ export default async function StoreProductsPage({ params, searchParams }: StoreP
   const resolvedSearchParams = await searchParams
   const locale = (resolvedSearchParams.locale || 'ar') as 'fr' | 'ar'
   const categoryFilter = resolvedSearchParams.category
-  const supabase = createServerClient()
+  const supabase = await createServerClient()
 
   // Check authentication
   const { data: { user } } = await supabase.auth.getUser()

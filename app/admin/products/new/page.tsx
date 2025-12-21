@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 
 export default async function NewProductPage() {
-  const supabase = createServerClient()
+  const supabase = await createServerClient()
 
   // TODO: Re-enable authentication after setting up admin user
   // Check if user is authenticated

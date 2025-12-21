@@ -7,16 +7,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Development Commands
 
 ### Primary Development
-- `pnpm dev` - Start development server with Turbopack (Next.js 15)
-- `pnpm build` - Build production application with Turbopack
-- `pnpm start` - Start production server
-- `pnpm lint` - Run ESLint for code quality
+- `npm run dev` - Start development server with Turbopack (Next.js 15)
+- `npm run build` - Build production application with Turbopack
+- `npm start` - Start production server
+- `npm run lint` - Run ESLint for code quality
+
+Note: Both npm and pnpm are supported (both lock files present). Use consistently within your session.
 
 ### Testing
-- `pnpm test` - Run Playwright E2E tests
-- `pnpm test:headed` - Run tests with browser UI visible
-- `pnpm test:ui` - Run tests with Playwright UI
-- `pnpm test:report` - Show test results report
+- `npm test` - Run Playwright E2E tests
+- `npm run test:headed` - Run tests with browser UI visible
+- `npm run test:ui` - Run tests with Playwright UI
+- `npm run test:report` - Show test results report
 
 ### Database Management (Supabase)
 - `supabase start` - Start local Supabase stack (requires Docker)
@@ -28,28 +30,29 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Architecture Overview
 
+**Tech Stack**: Next.js 15 (App Router + Turbopack), React 19, TypeScript, Supabase (PostgreSQL 17), Tailwind CSS 3
+
 ### SaaS Multi-Tenant Structure
-This is a **SaaS multi-tenant grocery platform** designed for leasing to grocery store owners. Each store operates as an independent tenant with their own admin interface:
+This is a **SaaS multi-tenant grocery platform** designed for leasing to grocery store owners in Algeria. Each store operates as an independent tenant:
 
 - **SaaS Leasing Model**: Grocery store owners lease the platform to run their business
-- **Tenant Isolation**: URL-based via `/stores/[slug]` routing with complete data isolation
-- **Database Separation**: Row-level security (RLS) policies ensure perfect tenant isolation
+- **Tenant Isolation**: URL-based via `/stores/[slug]` routing with complete data isolation via Row-Level Security (RLS)
 - **Store Customization**: Each store gets custom branding, logos, colors, and business settings
 - **Hierarchical Admin System**: Global admin (platform owner) and store sub-admins (store owners)
-- **Independent Operations**: Each store manages their own products, orders, customers, and settings
+- **Payment Model**: Store owners manage their own Chargily accounts; platform owner does not touch customer payments
 
 ### Supabase-First Backend
-- **Authentication**: JWT-based with session management
-- **Database**: PostgreSQL with auto-generated TypeScript types
+- **Authentication**: JWT-based with session management and Inbucket for development email testing
+- **Database**: PostgreSQL 17 with auto-generated TypeScript types
 - **Row-Level Security**: Comprehensive RLS policies for tenant isolation
-- **Real-time**: Supabase realtime for live updates
-- **Storage**: File uploads with tenant-specific access controls
+- **Storage**: File uploads with tenant-specific access controls (product-images bucket)
+- **Local Development**: Full Supabase stack runs locally via Docker (port 54321)
 
 ### Internationalization
-- **Languages**: Arabic (primary, RTL) and French (secondary)
+- **Languages**: Arabic (primary, RTL), French (secondary), English support
 - **Framework**: next-intl for translations
 - **Locale Detection**: URL parameter and user preference
-- **RTL Support**: Full right-to-left layout support for Arabic
+- **Translation Files**: `messages/ar.json`, `messages/fr.json`, `messages/en.json`
 
 ## Project Structure
 
@@ -59,26 +62,30 @@ app/
 │   ├── stores/           # Store management and creation
 │   ├── store-admins/     # Store admin assignment
 │   ├── products/         # Global product oversight
+│   ├── categories/       # Category management
 │   ├── orders/           # Platform-wide order management
 │   └── page.tsx          # Global admin dashboard
 ├── stores/[slug]/         # Tenant-specific routes
 │   ├── admin/            # Store-specific admin (store owners)
 │   │   ├── products/     # Store product management
 │   │   ├── orders/       # Store order management
-│   │   ├── customers/    # Store customer management
 │   │   └── page.tsx      # Store admin dashboard
-│   ├── auth/             # Authentication pages
-│   ├── search/           # Product search
+│   ├── auth/             # Authentication pages (signin, signup, password reset)
+│   ├── checkout/         # Checkout flow
+│   ├── orders/           # Customer order history
+│   ├── product/          # Product detail pages
+│   ├── category/         # Category browsing
 │   └── page.tsx          # Store homepage
-├── actions/              # Server actions (auth, cart, products)
-├── layout.tsx            # Root layout
-└── globals.css          # Global styles
+├── actions/              # Server actions (auth, cart, products, orders)
+└── api/                  # API routes (webhooks, etc.)
 
 components/
 ├── admin/                # Global admin components
 ├── store-admin/          # Store-specific admin components
-├── layout/               # Layout components (Header, Sidebar, StoreLayout)
-├── shop/                # Shopping components (ProductCard, SearchBar)
+├── layout/               # Layout components (Header, UserMenu, StoreLayout)
+├── shop/                # Shopping components (ProductCard, CartSidebar, CheckoutForm)
+│   └── CartSyncHandler.tsx  # Critical: Syncs localStorage cart to database
+├── auth/                # Authentication forms
 └── ui/                  # Reusable UI components
 
 lib/
@@ -87,17 +94,48 @@ lib/
 │   ├── server.ts        # Server-side Supabase clients
 │   ├── middleware.ts    # Middleware Supabase client
 │   ├── admin.ts         # Admin/service role client
-│   └── types.ts         # Database type definitions
-├── constants/           # Constants (Algeria-specific data)
-└── utils.ts            # Utility functions
+│   ├── queries.ts       # Reusable database queries
+│   ├── cached-queries.ts # Server-side cached queries
+│   └── types.ts         # Auto-generated database types
+├── constants/           # Constants (Algeria wilayas/communes)
+├── stores/              # Zustand stores (cart state)
+├── utils/               # Utility functions
+│   └── cart-sync.ts     # Cart synchronization utilities
+└── performance.ts       # Performance monitoring
 
 supabase/
-├── migrations/          # Database migrations
+├── migrations/          # Database migrations (21 total)
 ├── config.toml         # Supabase configuration
 └── seed.sql           # Database seed data
 
 middleware.ts           # Tenant validation and auth middleware
 ```
+
+## Technical Details
+
+### Key Dependencies
+- **@tanstack/react-query**: Client-side data fetching and caching
+- **@supabase/supabase-js**: Supabase client library
+- **next-intl**: Internationalization framework
+- **react-hook-form**: Form state management
+- **zod**: Schema validation
+- **zustand**: Lightweight state management
+- **lucide-react**: Icon library
+- **date-fns**: Date utility library
+
+### Middleware Behavior
+The `middleware.ts` file handles:
+- Tenant validation from URL slug (`/stores/[slug]`)
+- Authentication checks for admin routes
+- Store admin permission verification
+- Setting tenant context in response headers (`x-tenant-id`, `x-tenant-slug`)
+- Redirecting authenticated users away from auth pages
+
+### PWA Configuration
+- Service worker: `public/sw.js`
+- Manifest: `public/manifest.json`
+- Offline page: `app/offline/page.tsx`
+- Mobile-first design optimized for 3G networks in Algeria
 
 ## Development Guidelines
 
@@ -113,49 +151,106 @@ middleware.ts           # Tenant validation and auth middleware
 - **Server Actions**: Use `createServerActionClient()` from `lib/supabase/server.ts`
 - **Middleware**: Use `createMiddlewareSupabaseClient()` from `lib/supabase/middleware.ts`
 
+### Server Actions Structure
+Located in `app/actions/`, organized by domain:
+- **auth.ts**: Sign in, sign up, sign out, password reset, email confirmation
+- **cart.ts**: Add to cart, update quantity, remove items, sync cart
+- **products.ts**: Product queries, search, filtering
+- **orders.ts**: Order creation, status updates, order retrieval, cancellation
+
+All server actions use `createServerActionClient()` for proper authentication context.
+
 ### State Management & Data Fetching
-- **React Query**: Client-side caching and data synchronization with `@tanstack/react-query`
-- **Zustand**: Lightweight state management for cart and UI state
-- **Form Validation**: React Hook Form with Zod schemas for type-safe validation
+- **React Query**: Client-side caching and data synchronization
+- **Zustand**: Cart state management (`lib/stores/cart.ts`)
+- **Form Validation**: React Hook Form with Zod schemas
 - **TypeScript Types**: Auto-generated from Supabase schema in `lib/supabase/types.ts`
+- **Server Caching**: Next.js `unstable_cache` for database query caching
+
+## Cart Synchronization System
+
+### Critical Implementation
+The platform uses a **hybrid cart system** that syncs client-side Zustand cart with the database:
+
+**How It Works**:
+1. Items added via `ProductCard` are stored in Zustand (localStorage) for immediate feedback
+2. When user proceeds to checkout, `CartSyncHandler` automatically syncs to database
+3. Checkout page reads from database for reliable order processing
+
+**Key Files**:
+- `lib/utils/cart-sync.ts` - Core sync logic
+- `components/shop/CartSyncHandler.tsx` - Automatic sync on checkout page
+- `app/stores/[slug]/checkout/CheckoutPageClient.tsx` - Checkout wrapper with sync
+
+**Reference**: See `docs/CART_SYNC_FIX.md` for complete implementation details.
+
+## Database Schema
+
+**⚠️ CRITICAL: Database schema is COMPLETE and PRODUCTION-READY. DO NOT add new tables or major schema changes unless absolutely critical for core functionality.**
+
+### Complete Table List (13 tables, all with RLS)
+1. **tenants** (32 columns) - Store information with branding, business settings, and Chargily payment configuration
+2. **products** (40 columns) - Product catalog with multi-language, pricing (INTEGER), inventory, SEO, nutritional info
+3. **product_variants** (21 columns) - Product variations with independent pricing (INTEGER)/inventory
+4. **product_reviews** (18 columns) - Customer ratings and reviews
+5. **categories** (12 columns) - Product categories (tenant-scoped)
+6. **orders** (25 columns) - Customer orders with delivery info, payment tracking, wilaya/commune
+7. **order_items** (10 columns) - Order line items with product snapshots (INTEGER pricing)
+8. **cart_items** (8 columns) - Persistent cart storage with variant support
+9. **delivery_zones** (22 columns) - Zone-based delivery pricing (INTEGER)
+10. **inventory_transactions** (18 columns) - Complete audit trail of stock changes
+11. **profiles** (12 columns) - User profiles linked to auth.users
+12. **store_admins** (8 columns) - Role-based access control
+13. **payment_transactions** (22 columns) - Chargily payment checkout sessions with webhook tracking ✨ NEW
+
+### Storage Buckets
+- **product-images** - Public bucket for product photos (5MB limit, JPEG/PNG/WebP/AVIF)
+
+### Advanced Features
+- ✅ Multi-language full-text search (Arabic & French with PostgreSQL FTS)
+- ✅ Automatic inventory tracking with database triggers
+- ✅ 30+ performance indexes for optimized queries
+- ✅ Row-level security on all tables for tenant isolation
+- ✅ Product variants for flexible SKU management
+- ✅ Zone-based delivery pricing with wilaya/commune support
+- ✅ Customer review system with verified purchases
+- ✅ Complete audit trails
+- ✅ Grocery-specific fields (nutritional info, allergens, expiry dates)
+- ✅ **Chargily payment integration** (Algeria-specific, store-owner managed) - Database ready Dec 2024
+
+### Currency Format (IMPORTANT)
+All monetary amounts are stored as **INTEGER** (whole Algerian Dinars):
+- **Database**: `1500` = 1500 DZD (INTEGER, no decimals)
+- **Display**: "1,500 DZD" or "1 500 DZD"
+- **Chargily API conversion**: Multiply by 100 for cents → `1500 * 100 = 150000`
+
+**Why integers?** Algerian Dinar doesn't use decimals in practice due to low currency value. This simplifies calculations and eliminates floating-point errors.
+
+### Migration History
+The schema is defined across **21 migration files** in `supabase/migrations/`:
+- Migrations 1-17: Initial schema, RLS policies, profiles, cart, store admins, product features
+- **Migrations 18-21** (Dec 18, 2024): Chargily payment infrastructure
+  - `20251218000001_add_chargily_settings.sql` - Store owner payment configuration
+  - `20251218000002_convert_amounts_to_integers.sql` - Currency format conversion
+  - `20251218000003_create_payment_transactions.sql` - Payment tracking table
+  - `20251218000004_update_orders_for_payments.sql` - Orders payment integration
+
+**Reference**: See `docs/DATABASE_SCHEMA.md` for complete visual schema diagram and detailed table documentation.
 
 ## Authentication System
 
 ### Complete Implementation
-The authentication system is fully implemented with:
-
-#### 🔐 Authentication Flow
-- **Sign Up**: Complete user registration with email confirmation
+- **Sign Up**: User registration with email confirmation
 - **Sign In**: Email/password authentication with tenant validation
-- **Email Verification**: Inbucket testing server for development emails
-- **Password Reset**: Forgot password and reset password functionality
+- **Email Verification**: Inbucket testing server (http://127.0.0.1:54324) for development
+- **Password Reset**: Complete forgot password and reset flow
 - **User Profiles**: Automatic profile creation via database triggers
 
-#### 📧 Email Configuration
-- **Development**: Uses Inbucket (http://127.0.0.1:54324) for email testing
-- **Configuration**: Email confirmations enabled in `supabase/config.toml`
-- **Templates**: Default Supabase email templates with confirmation links
-
-#### 🛡️ Security Features
+### Security Features
 - **Tenant Isolation**: Row-level security policies enforce tenant boundaries
-- **Password Requirements**: Minimum 6 characters (configurable)
-- **Email Verification**: Required for account activation
 - **Session Management**: JWT-based authentication with refresh tokens
-
-#### 🧩 Components
-- `SignUpForm.tsx` - User registration with validation
-- `SignInForm.tsx` - User login form
-- `ForgotPasswordForm.tsx` - Password recovery
-- `ResetPasswordForm.tsx` - Password reset
-- `UserMenu.tsx` - Authenticated user dropdown menu
-- Email confirmation pages with multi-language support
-
-#### 🗄️ Database Schema
-- `auth.users` - Supabase auth users table
-- `profiles` - User profiles with tenant relationship
-- `store_admins` - Role-based access control for store owners
-- Database trigger `handle_new_user()` for automatic profile creation
-- RLS policies ensuring tenant data isolation
+- **Email Verification**: Required for account activation
+- **Store Admin RBAC**: Granular permissions (products, orders, customers, settings)
 
 ### Authentication Flow
 1. User visits `/stores/[slug]/auth/signin` or `/stores/[slug]/auth/signup`
@@ -168,142 +263,104 @@ The authentication system is fully implemented with:
 ## Order Processing & Checkout System
 
 ### Complete Implementation
-A comprehensive order processing system with checkout and order management:
-
-#### 🛒 Checkout Flow
-- **Checkout Page** (`/stores/[slug]/checkout`): Complete order form with cart summary, customer details, delivery address
+- **Checkout Page**: Complete order form with cart summary, customer details, Algeria-specific delivery address (wilaya/commune)
 - **Form Validation**: Comprehensive validation with error handling
-- **Algeria Integration**: Wilayas/communes dropdown, local address formats
-- **Payment Methods**: Cash on delivery (primary), card payment (ready for integration)
+- **Payment Methods**: Cash on delivery (active), card payment (ready for Chargily integration)
 - **Multi-language**: Full Arabic/French support with RTL layout
 
-#### 📋 Order Management (Users)
-- **Orders List** (`/stores/[slug]/orders`): User order history with status tracking
+### Order Management
+- **User Orders** (`/stores/[slug]/orders`): Order history with status tracking
 - **Order Details** (`/stores/[slug]/orders/[id]`): Complete order information and tracking
-- **Order Actions**: Cancel orders (pending/confirmed), view details, track status
-- **Visual Status**: Progress indicators and status badges
+- **Order Actions**: Cancel orders, view details, track status
+- **Admin Interface** (`/admin/orders`): Platform-wide order management with statistics
 
-#### 🔧 Admin Interface
-- **Admin Orders** (`/admin/orders`): Complete order management dashboard
-- **Order Statistics**: Real-time stats by status
-- **Advanced Filtering**: Filter by status, search by customer/order number
-- **Status Management**: Update order status, view customer details
-
-#### 🗄️ Database Schema
-- `cart_items` - Persistent cart storage with user authentication
-- `orders` - Enhanced with user_id for proper user isolation
-- `order_items` - Complete order line items with product snapshots
-- Enhanced RLS policies for secure tenant and user data isolation
-
-#### 🔄 Server Actions
+### Server Actions
 - **Order Creation**: Validates cart, stock, creates order and items atomically
 - **Status Updates**: Admin and user order status management
-- **Order Cancellation**: User-initiated order cancellation with validation
-- **Order Retrieval**: Secure user and admin order queries with proper authorization
+- **Order Cancellation**: User-initiated cancellation with validation
+- **Secure Queries**: Proper authorization checks with RLS
+
+## Payment Integration (Chargily Pay)
+
+### Implementation Status (Dec 18, 2024)
+**Database Infrastructure**: ✅ COMPLETE
+**Implementation**: ⏭️ READY TO BUILD
+
+### SaaS Payment Model
+- **Store-Owner Managed**: Each store owner configures their own Chargily account
+- **Platform Owner**: Does NOT touch customer payments (landlord model)
+- **Payment Flow**: Customer → Chargily → Store Owner's account
+- **Platform Revenue**: Collected separately outside the app
+
+### Database Schema (Completed)
+- `tenants` table: Chargily settings (encrypted API keys, mode, enabled status)
+- `payment_transactions` table: Complete audit trail for all payment attempts
+- `orders` table: Payment method tracking, wilaya/commune, transaction linking
+
+### Currency Handling (CRITICAL)
+```typescript
+// Database storage (whole Dinars)
+const orderTotal = 1500 // INTEGER
+
+// Display to users
+formatPrice(orderTotal) // "1,500 DZD"
+
+// Chargily API call (convert to cents) - DON'T FORGET!
+const chargilyAmount = orderTotal * 100 // 150000 cents
+await chargily.createCheckout({ amount: chargilyAmount, currency: 'dzd' })
+```
+
+### Implementation Roadmap
+**Next Steps**: See `docs/NEXT_STEPS_CHARGILY.md` for complete 2-3 day implementation guide:
+- Phase 1: Install SDK, create encryption utilities, build payment settings page
+- Phase 2: Update checkout page, implement payment flow
+- Phase 3: Create webhook handler, test end-to-end
+
+**Quick Start**: See `docs/QUICK_START_TOMORROW.md` for fast onboarding
+
+**Reference Documentation**:
+- `docs/CHARGILY_SAAS_IMPLEMENTATION.md` - Business model and architecture
+- `docs/SESSION_SUMMARY_DEC18.md` - Recent migration work completed
+- `docs/CURRENCY_INTEGERS_MIGRATION.md` - Currency format details
+- `docs/DATABASE_CHANGES_NEEDED.md` - Migration summary
 
 ## SaaS Multi-Tenant Admin System
 
 ### Complete Implementation
-A comprehensive hierarchical admin system designed for the SaaS leasing model:
 
-#### 🏢 Global Admin (Platform Owner)
-- **Access**: `/admin` - Platform-wide management and oversight
-- **Store Management**: Create, configure, and manage all grocery stores
-- **Admin Assignment**: Assign store owners/sub-admins to specific stores
-- **Platform Analytics**: Global metrics, revenue tracking, and performance monitoring
-- **User Management**: Oversee all platform users and their permissions
-- **System Configuration**: Platform-wide settings and configurations
+#### Global Admin (Platform Owner)
+- **Access**: `/admin` - Platform-wide management
+- **Features**: Store management, admin assignment, platform analytics, system configuration
 
-#### 🏪 Store Admin (Store Owners/Sub-Admins)
-- **Access**: `/stores/[slug]/admin` - Store-specific management interface
-- **Dashboard**: Store analytics, performance metrics, and quick actions
-- **Product Management**: Add, edit, and manage store inventory and pricing
-- **Order Processing**: Handle customer orders, update status, manage deliveries
-- **Customer Management**: View customer data and interaction history
-- **Store Settings**: Configure store branding, business details, and preferences
+#### Store Admin (Store Owners/Sub-Admins)
+- **Access**: `/stores/[slug]/admin` - Store-specific management
+- **Features**: Product management, order processing, customer management, store settings, payment configuration
 
-#### 🔐 Role-Based Access Control
+#### Role-Based Access Control
 - **Database Table**: `store_admins` with user-tenant relationships
 - **Permission System**: Granular permissions (products, orders, customers, settings)
-- **Role Types**: Owner, Admin, Manager with different access levels
-- **Middleware Protection**: Automatic authentication and authorization
-- **Session Management**: Secure session handling with role verification
-
-#### 🎨 Store Customization Features
-- **Custom Branding**: Logo upload, primary colors, store themes
-- **Multi-Language Support**: Arabic (RTL) and French names and descriptions
-- **Business Configuration**: Delivery fees, minimum orders, operating hours
-- **Payment Settings**: Configure payment methods and pricing
-- **Location Settings**: Delivery zones, addresses, contact information
-
-#### 🗄️ Database Architecture
+- **Middleware Protection**: Automatic authentication and authorization checks
 - **Tenant Isolation**: Complete RLS policies ensure zero data leakage
-- **Store Admins Table**: Role and permission management
-- **Permission Functions**: Database functions for role checking
-- **Audit Trails**: Track all admin actions and changes
-- **Performance Optimization**: Indexed queries for fast admin operations
 
-#### 🔄 Admin Workflows
-- **Store Onboarding**: Global admin creates store → assigns store owner → store owner completes setup
-- **Daily Operations**: Store owners manage products/orders → global admin monitors platform
-- **Scaling**: Easy addition of new stores and assignment of store admins
-- **Support**: Global admin can access any store for support purposes
+## Performance Optimization
 
-#### 📊 Analytics & Reporting
-- **Store-Level**: Revenue, orders, customer metrics per store
-- **Platform-Level**: Aggregated metrics across all stores
-- **Performance Monitoring**: Store performance comparison and optimization
-- **Financial Reporting**: Revenue tracking and commission calculations
+### Image Optimization
+- Next.js automatic WebP/AVIF conversion
+- Progressive loading with blur placeholders
+- Lazy loading for off-screen images
+- Optimized caching headers
 
-## Performance Optimization System
+### Caching Strategies
+- Database query caching with Next.js `unstable_cache`
+- React Query client-side caching with stale-while-revalidate
+- Browser cache utilities with automatic expiration
+- Tagged cache system for precise cache invalidation
 
-### Complete Implementation
-Enterprise-level performance optimizations implemented:
-
-#### 🖼️ Image Optimization
-- **Next.js Configuration**: WebP/AVIF formats, responsive sizes, optimized caching headers
-- **Progressive Loading**: Blur placeholders with shimmer effects during load
-- **Multiple Components**: `ProductImage`, `AvatarImage`, `HeroImage` with size variants
-- **Smart Preloading**: Priority loading for above-the-fold images
-- **Lazy Loading**: Intersection Observer for off-screen images
-
-#### 🗄️ Caching Strategies
-- **Database Query Caching**: Server-side caching with Next.js `unstable_cache`
-- **React Query Integration**: Client-side caching with stale-while-revalidate strategy
-- **Browser Cache Utilities**: localStorage/sessionStorage with automatic expiration
-- **Cache Invalidation**: Tagged cache system for precise cache invalidation
-- **Multi-level Caching**: Memory, browser, and server-side cache layers
-
-#### 📱 PWA & Offline Support
-- **Service Worker**: Comprehensive caching strategies (cache-first, network-first, stale-while-revalidate)
-- **Offline Page**: Graceful offline experience with helpful messaging
-- **Background Sync**: Queue actions when offline, sync when connection restored
-- **Push Notifications**: Infrastructure ready for push notification integration
-- **PWA Manifest**: Complete app manifest with shortcuts, icons, and metadata
-
-#### 📊 Performance Monitoring
-- **Web Vitals**: LCP, FID, CLS, TTFB monitoring and reporting
-- **Memory Monitoring**: JavaScript heap size tracking and optimization
-- **Connection Awareness**: Adapt behavior to slow connections and data saver mode
-- **Bundle Analysis**: Development-time bundle size analysis
-- **Motion Preferences**: Respect user accessibility preferences (reduced motion)
-
-#### 🚀 Load Performance
-- **DNS Prefetch**: Preconnect to external domains for faster resource loading
-- **Resource Preloading**: Critical fonts and images preloaded
-- **Code Splitting**: Automatic with Next.js App Router
-- **Tree Shaking**: Unused code elimination for smaller bundles
-- **Compression**: Built-in gzip/brotli compression enabled
-
-### Database Queries
-All queries automatically respect tenant boundaries via RLS policies:
-```typescript
-// RLS automatically filters by tenant_id
-const { data: products } = await supabase
-  .from('products')
-  .select('*')
-  .eq('is_active', true)
-```
+### PWA & Offline Support
+- Service worker with comprehensive caching strategies
+- Offline page with graceful messaging
+- Background sync infrastructure
+- Optimized for 3G networks (Algeria market)
 
 ## Environment Setup
 
@@ -315,60 +372,29 @@ Required environment variables (see `.env.example`):
 - `NEXT_PUBLIC_DEFAULT_LOCALE` - Default locale (ar/fr)
 
 Optional integrations:
-- Chargily Pay for payments (Algeria-specific)
+- Chargily Pay for payments (Algeria-specific) - Ready for implementation
 - Twilio for SMS notifications
 - Upstash Redis for caching
-- OpenAI API for Supabase Studio AI features
-
-## Database Schema
-
-### Core Tables
-- `tenants` - Store/grocery information with branding and business settings
-- `store_admins` - Role-based access control linking users to specific stores
-- `categories` - Product categories (tenant-scoped)
-- `products` - Grocery items with Arabic/French names and pricing
-- `orders` - Customer orders with delivery info and user association
-- `order_items` - Order line items with product snapshots
-- `cart_items` - Persistent cart storage for authenticated users
-- `profiles` - User profiles linked to auth.users
-
-### Key Features
-- Multi-language support (Arabic/French) in database fields
-- Soft deletes with `is_active` flags
-- Audit trails with `created_at`/`updated_at`
-- Algeria-specific currency (DZD) and delivery zones
 
 ## Testing Strategy
 
 ### Playwright Configuration
 - Tests run against `http://localhost:3000`
-- Covers major browsers (Chrome, Firefox, Safari, Mobile Chrome, Mobile Safari)
+- Covers major browsers (Chrome, Firefox, Safari, Mobile)
 - Automatic dev server startup for test runs
-- HTML report generation with `pnpm test:report`
-- Configurable retry logic (2 retries on CI)
+- HTML report generation with `npm run test:report`
 
-### Test Structure
-- `tests/homepage.spec.ts` - Landing page functionality
-- `tests/store-page.spec.ts` - Store-specific pages
-- `tests/product-card.spec.ts` - Product display components
-- `tests/api.spec.ts` - API endpoints
+### Test Files
+Located in `tests/`:
+- Store page tests
+- Authentication flow tests
+- Checkout and order flow tests
+- Visual regression tests
 
 ### Test Data
 Use seed data from `supabase/seed.sql` for consistent test scenarios.
 
 ## Common Development Tasks
-
-### Adding a New Store (SaaS Leasing)
-1. **Global Admin**: Use `/admin/stores` to create new store with branding
-2. **Store Assignment**: Use `/admin/store-admins` to assign store owner
-3. **Store Setup**: Store owner completes setup via `/stores/[slug]/admin`
-4. **Testing**: Verify tenant isolation and proper role-based access
-
-### Managing Store Admins
-1. **User Creation**: Store owners must have accounts (can be created via admin)
-2. **Role Assignment**: Assign users to stores with specific roles and permissions
-3. **Permission Management**: Configure granular access (products, orders, customers, settings)
-4. **Access Testing**: Verify store admins can only access their assigned stores
 
 ### Database Schema Changes
 1. Create migration: `supabase migration new descriptive_name`
@@ -377,38 +403,53 @@ Use seed data from `supabase/seed.sql` for consistent test scenarios.
 4. Apply to remote: `supabase db push`
 
 ### Authentication Testing
-1. Start development: `npm run dev`
-2. Start Supabase: `supabase start`
-3. Open Inbucket: http://127.0.0.1:54324
-4. Test signup at: `/stores/[slug]/auth/signup`
-5. Check emails in Inbucket for confirmation links
+1. Start Supabase: `supabase start` (requires Docker)
+2. Start development: `npm run dev`
+3. Open Inbucket for email testing: http://127.0.0.1:54324
+4. Supabase Studio (database GUI): http://localhost:54323
+5. Test signup at: `/stores/[slug]/auth/signup`
 
 ### Internationalization Updates
-1. Add translations to message files
+1. Add translations to message files (`messages/ar.json`, `messages/fr.json`)
 2. Use `useTranslations()` hook in components
 3. Test both Arabic (RTL) and French (LTR) layouts
-
-### Payment Integration (Chargily Pay)
-- Algeria-specific payment gateway for EDAHABIA/CIB cards
-- Webhook handling for payment confirmations
-- Multi-language payment interfaces
 
 ## Algeria-Specific Features
 
 ### Localization
-- Arabic as primary language with RTL support
+- Arabic as primary language with complete RTL support
 - French as secondary language
-- Algeria Dinar (DZD) currency
-- Wilaya-based delivery zones
+- Algeria Dinar (DZD) currency (INTEGER format)
+- Wilaya/commune-based delivery zones (58 wilayas)
 
 ### Payment Methods
-- EDAHABIA cards (primary)
-- CIB interbank cards
+- EDAHABIA cards (Algérie Poste) - Primary payment method
+- CIB interbank cards (SATIM)
 - Cash on delivery option
-- Chargily Pay integration
+- Chargily Pay integration (Algeria's leading payment gateway)
 
 ### Market Considerations
-- Mobile-first design for 3G networks
+- Mobile-first design optimized for 3G networks
 - PWA for app-like experience without app stores
-- SMS notifications for order updates
-- Offline-capable browsing
+- Offline-capable browsing with service workers
+- Low-bandwidth image optimization
+
+## Documentation
+
+### Quick Reference
+- **Database Schema**: `docs/DATABASE_SCHEMA.md` - Complete visual schema diagram
+- **Cart Sync Fix**: `docs/CART_SYNC_FIX.md` - Hybrid cart synchronization system
+- **Chargily Integration**: `docs/NEXT_STEPS_CHARGILY.md` - Implementation guide
+- **Recent Changes**: `docs/SESSION_SUMMARY_DEC18.md` - Latest session summary
+- **Architecture**: `.claude/architecture.md` - System architecture overview
+
+### Development Guides
+- **Quick Start**: `docs/QUICK_START_TOMORROW.md` - Fast onboarding guide
+- **Payment Model**: `docs/CHARGILY_SAAS_IMPLEMENTATION.md` - SaaS payment architecture
+- **Multi-Tenant**: `docs/MULTI_TENANT_BRANDING.md` - Store customization guide
+
+---
+
+**Project Status**: Production-ready platform with complete e-commerce features. Chargily payment integration database infrastructure complete, implementation pending (2-3 days).
+
+**Last Major Update**: December 18, 2024 - Chargily payment database migrations applied, currency format converted to INTEGER

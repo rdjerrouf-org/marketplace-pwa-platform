@@ -33,28 +33,28 @@ export default async function SignInPage({ params, searchParams }: SignInPagePro
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-md mx-auto">
           <div className={`text-center mb-8 ${locale === 'ar' ? 'text-right' : 'text-left'}`}>
-            <h1 className="text-2xl font-bold mb-2">
+            <h1 className="text-3xl font-bold mb-2 text-gray-900">
               {locale === 'ar' ? 'تسجيل الدخول' : 'Se connecter'}
             </h1>
-            <p className="text-muted-foreground">
-              {locale === 'ar' 
-                ? 'ادخل إلى حسابك للمتابعة' 
+            <p className="text-gray-600">
+              {locale === 'ar'
+                ? 'ادخل إلى حسابك للمتابعة'
                 : 'Connectez-vous à votre compte pour continuer'}
             </p>
           </div>
 
-          <SignInForm 
+          <SignInForm
             tenantSlug={slug}
             locale={locale}
             redirectTo={redirectTo}
           />
 
           <div className={`text-center mt-6 ${locale === 'ar' ? 'text-right' : 'text-left'}`}>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-gray-600">
               {locale === 'ar' ? 'ليس لديك حساب؟' : 'Pas encore de compte ?'}{' '}
-              <a 
+              <a
                 href={`/stores/${slug}/auth/signup?locale=${locale}${redirectTo ? `&redirect=${encodeURIComponent(redirectTo)}` : ''}`}
-                className="text-primary hover:underline font-medium"
+                className="text-green-600 hover:text-green-700 hover:underline font-semibold"
               >
                 {locale === 'ar' ? 'إنشاء حساب' : 'Créer un compte'}
               </a>

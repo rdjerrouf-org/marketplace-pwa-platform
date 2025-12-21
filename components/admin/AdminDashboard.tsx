@@ -16,7 +16,7 @@ interface DashboardStats {
 }
 
 async function getDashboardStats(): Promise<DashboardStats> {
-  const supabase = createServerClient()
+  const supabase = await createServerClient()
 
   // Get tenants count
   const { data: tenants } = await supabase.from('tenants').select('*').order('created_at', { ascending: false })

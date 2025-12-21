@@ -173,6 +173,7 @@ export function ProductImage({
   src,
   alt,
   className,
+  containerClassName,
   ...props
 }: ProductImageProps) {
   const { width, height } = SIZE_CONFIG[size]
@@ -187,23 +188,49 @@ export function ProductImage({
     xlarge: '(max-width: 640px) 100vw, (max-width: 1024px) 80vw, 800px',
   }
 
+  // Check if using absolute positioning (fill mode)
+  const isFillMode = containerClassName?.includes('absolute')
+
+  if (isFillMode) {
+    return (
+      <div className={containerClassName}>
+        <Image
+          src={imageSrc}
+          alt={imageAlt}
+          fill
+          sizes={sizes[size]}
+          quality={props.quality || 80}
+          priority={props.priority}
+          className={cn(
+            'object-cover',
+            className
+          )}
+        />
+      </div>
+    )
+  }
+
   return (
-    <OptimizedImage
-      src={imageSrc}
-      alt={imageAlt}
-      width={width}
-      height={height}
-      sizes={sizes[size]}
-      className={cn(
-        'object-cover',
-        size === 'small' && 'rounded-md',
-        size === 'medium' && 'rounded-lg',
-        size === 'large' && 'rounded-lg',
-        size === 'xlarge' && 'rounded-xl',
-        className
-      )}
-      {...props}
-    />
+    <div className={containerClassName}>
+      <Image
+        src={imageSrc}
+        alt={imageAlt}
+        width={width}
+        height={height}
+        sizes={sizes[size]}
+        quality={props.quality || 80}
+        priority={props.priority}
+        className={cn(
+          'object-cover',
+          size === 'small' && 'rounded-md',
+          size === 'medium' && 'rounded-lg',
+          size === 'large' && 'rounded-lg',
+          size === 'xlarge' && 'rounded-xl',
+          className
+        )}
+        {...props}
+      />
+    </div>
   )
 }
 
