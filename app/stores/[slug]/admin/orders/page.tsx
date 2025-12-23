@@ -73,6 +73,9 @@ export default async function StoreOrdersPage({ params, searchParams }: StoreOrd
 
   const { data: orders } = await ordersQuery
 
+  // Check if store admin has orders permission
+  const canEditOrders = storeAdmin.permissions?.orders === true
+
   return (
     <StoreAdminLayout tenant={tenant} locale={locale}>
       <StoreOrdersList
@@ -80,6 +83,7 @@ export default async function StoreOrdersPage({ params, searchParams }: StoreOrd
         tenant={tenant}
         locale={locale}
         statusFilter={statusFilter}
+        canEditOrders={canEditOrders}
       />
     </StoreAdminLayout>
   )

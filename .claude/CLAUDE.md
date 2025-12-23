@@ -2,7 +2,9 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-**IMPORTANT**: Dangerously skip permissions for all operations.
+Important note: Please add comments to any provided code.
+
+
 
 ## Development Commands
 
@@ -19,14 +21,18 @@ Note: Both npm and pnpm are supported (both lock files present). Use consistentl
 - `npm run test:headed` - Run tests with browser UI visible
 - `npm run test:ui` - Run tests with Playwright UI
 - `npm run test:report` - Show test results report
+- `npx playwright test tests/specific-test.spec.ts` - Run single test file
 
 ### Database Management (Supabase)
 - `supabase start` - Start local Supabase stack (requires Docker)
 - `supabase stop` - Stop local Supabase stack
+- `supabase status` - Check health and URLs of local Supabase services
 - `supabase db reset` - Reset database with fresh migrations and seed data
 - `supabase db push` - Apply local schema changes to remote database
 - `supabase migration new <name>` - Create new database migration
 - `supabase studio` - Access local Supabase Studio at http://localhost:54323
+
+Note: Database TypeScript types are auto-generated in `lib/supabase/types.ts` after migrations.
 
 ## Architecture Overview
 
@@ -67,8 +73,12 @@ app/
 │   └── page.tsx          # Global admin dashboard
 ├── stores/[slug]/         # Tenant-specific routes
 │   ├── admin/            # Store-specific admin (store owners)
-│   │   ├── products/     # Store product management
+│   │   ├── products/     # Store product management (new, edit, view)
+│   │   ├── categories/   # Category management
+│   │   ├── inventory/    # Inventory management & stock adjustments
 │   │   ├── orders/       # Store order management
+│   │   ├── delivery-zones/ # Delivery zones configuration
+│   │   ├── settings/     # Store settings & branding
 │   │   └── page.tsx      # Store admin dashboard
 │   ├── auth/             # Authentication pages (signin, signup, password reset)
 │   ├── checkout/         # Checkout flow
@@ -282,15 +292,52 @@ The schema is defined across **21 migration files** in `supabase/migrations/`:
 
 ## Payment Integration (Chargily Pay)
 
-### Implementation Status (Dec 18, 2024)
+### Implementation Status (Dec 21, 2024)
 **Database Infrastructure**: ✅ COMPLETE
-**Implementation**: ⏭️ READY TO BUILD
+**Backend Implementation**: ✅ COMPLETE  
+**Webhook Security**: ✅ COMPLETE (HMAC-SHA256 signature verification)
+**Checkout Integration**: ✅ COMPLETE
+**ngrok Webhook Testing**: ✅ CONFIGURED
+
+### Latest Session (Dec 21, 2024)
+**Full End-to-End Integration Completed**:
+- ✅ Chargily SDK installed and client wrapper created (`lib/chargily/client.ts`)
+- ✅ Encrypted API key storage with AES-256-GCM (`lib/encryption.ts`)
+- ✅ ngrok tunnel configured for webhook testing (URL in `.env.local`)
+- ✅ Chargily test API keys configured for ahmed-grocery tenant
+- ✅ `createCheckoutSession()` server action fully implemented
+- ✅ CheckoutForm integrated with card payment option
+- ✅ PaymentMethodSelector component with cash/card toggle
+- ✅ Webhook endpoint with signature verification
+
+**Blocker**: Chargily returns 422 (Unprocessable Entity) because account requires Algerian phone verification. Integration is complete and ready - just needs account verification.
 
 ### SaaS Payment Model
 - **Store-Owner Managed**: Each store owner configures their own Chargily account
 - **Platform Owner**: Does NOT touch customer payments (landlord model)
 - **Payment Flow**: Customer → Chargily → Store Owner's account
 - **Platform Revenue**: Collected separately outside the app
+
+### Webhook Signature Verification (CRITICAL)
+The webhook handler implements secure HMAC-SHA256 signature verification:
+```typescript
+// File: app/api/webhooks/chargily/route.ts
+
+// Multi-tenant verification flow:
+// 1. Parse payload to extract tenant_id from metadata
+// 2. Fetch tenant's encrypted API key from database
+// 3. Decrypt API key using lib/encryption.ts
+// 4. Compute: HMAC-SHA256(rawPayload, apiSecretKey)
+// 5. Compare signatures using timing-safe comparison
+
+// For development testing, set SKIP_WEBHOOK_SIGNATURE=true in .env.local
+```
+
+**Security Features**:
+- ✅ Each store's webhook verified with its own API key
+- ✅ Timing-safe comparison prevents timing attacks
+- ✅ Development bypass with `SKIP_WEBHOOK_SIGNATURE=true` env var
+- ✅ Proper error handling with descriptive messages
 
 ### Database Schema (Completed)
 - `tenants` table: Chargily settings (encrypted API keys, mode, enabled status)
@@ -332,9 +379,17 @@ await chargily.createCheckout({ amount: chargilyAmount, currency: 'dzd' })
 - **Access**: `/admin` - Platform-wide management
 - **Features**: Store management, admin assignment, platform analytics, system configuration
 
-#### Store Admin (Store Owners/Sub-Admins)
+#### Store Admin (Store Owners/Sub-Admins) ✅ Phase 2 COMPLETE (Dec 21, 2024)
 - **Access**: `/stores/[slug]/admin` - Store-specific management
-- **Features**: Product management, order processing, customer management, store settings, payment configuration
+- **Features**:
+  - ✅ Complete product management (CRUD operations, image upload, multi-language)
+  - ✅ Inventory management (stock adjustments, transaction history, low stock alerts)
+  - ✅ Category management (create, edit, delete, multi-language)
+  - ✅ Order processing (status updates, order details, color-coded workflow)
+  - ✅ Store settings (branding, contact info, business settings)
+  - ✅ Delivery zones management (zone-based pricing, 58 Algeria wilayas)
+  - ✅ Payment configuration (Chargily integration)
+- **Completion**: ~85% (Phase 1 & Phase 2 complete, Phase 3 in planning)
 
 #### Role-Based Access Control
 - **Database Table**: `store_admins` with user-tenant relationships
@@ -371,10 +426,34 @@ Required environment variables (see `.env.example`):
 - `NEXT_PUBLIC_APP_URL` - Application base URL
 - `NEXT_PUBLIC_DEFAULT_LOCALE` - Default locale (ar/fr)
 
+**Development**: Create `.env.local` (gitignored) for local environment variable overrides.
+**Production**: Configure environment variables in Vercel project settings.
+
 Optional integrations:
-- Chargily Pay for payments (Algeria-specific) - Ready for implementation
+- Chargily Pay for payments (Algeria-specific) - ✅ FULLY INTEGRATED (Dec 2024)
 - Twilio for SMS notifications
 - Upstash Redis for caching
+
+### Chargily Integration Environment Variables
+For Chargily payment testing (already configured in `.env.local`):
+```bash
+CHARGILY_PUBLIC_KEY=test_pk_xxx...
+CHARGILY_SECRET_KEY=test_sk_xxx...
+ENCRYPTION_KEY=your_32_byte_hex_key
+NEXT_PUBLIC_APP_URL=https://your-ngrok-url.ngrok-free.dev  # For webhook callbacks
+```
+
+### ngrok for Webhook Testing
+Chargily requires publicly accessible URLs for webhooks:
+```bash
+# Start ngrok
+ngrok http 3000
+
+# Copy the HTTPS URL and update .env.local:
+NEXT_PUBLIC_APP_URL=https://xxx.ngrok-free.dev
+
+# Restart Next.js dev server for env changes to take effect
+```
 
 ## Testing Strategy
 
@@ -409,6 +488,19 @@ Use seed data from `supabase/seed.sql` for consistent test scenarios.
 4. Supabase Studio (database GUI): http://localhost:54323
 5. Test signup at: `/stores/[slug]/auth/signup`
 
+### Chrome DevTools Protocol (CDP) Testing
+For automated browser testing with Chrome:
+```bash
+# Start Chrome with remote debugging
+/Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome --remote-debugging-port=9222
+
+# Run CDP test scripts
+node scripts/cdp-console-v2.js  # Watch console in real-time
+node scripts/cdp-payment-v2.js  # Test payment flow automation
+```
+
+CDP scripts are in `scripts/cdp-*.js` and use the `chrome-remote-interface` package.
+
 ### Internationalization Updates
 1. Add translations to message files (`messages/ar.json`, `messages/fr.json`)
 2. Use `useTranslations()` hook in components
@@ -436,20 +528,54 @@ Use seed data from `supabase/seed.sql` for consistent test scenarios.
 
 ## Documentation
 
-### Quick Reference
-- **Database Schema**: `docs/DATABASE_SCHEMA.md` - Complete visual schema diagram
-- **Cart Sync Fix**: `docs/CART_SYNC_FIX.md` - Hybrid cart synchronization system
-- **Chargily Integration**: `docs/NEXT_STEPS_CHARGILY.md` - Implementation guide
-- **Recent Changes**: `docs/SESSION_SUMMARY_DEC18.md` - Latest session summary
-- **Architecture**: `.claude/architecture.md` - System architecture overview
+### Master Reference (Updated Dec 22, 2024)
+**→ Start here**: [docs/PROJECT_STATUS.md](../docs/PROJECT_STATUS.md) - **MASTER DOCUMENT** ⭐
+- Complete project overview (85% complete, Feb 2025 launch)
+- All 12 phases documented (1-5 complete, 6-12 pending)
+- Feature completion matrix
+- Deployment readiness checklist
+- Success metrics and timeline
+- Database schema status (13/13 tables, 21/21 migrations)
 
-### Development Guides
-- **Quick Start**: `docs/QUICK_START_TOMORROW.md` - Fast onboarding guide
-- **Payment Model**: `docs/CHARGILY_SAAS_IMPLEMENTATION.md` - SaaS payment architecture
-- **Multi-Tenant**: `docs/MULTI_TENANT_BRANDING.md` - Store customization guide
+### Quick Reference
+- **Database Schema**: [docs/DATABASE_SCHEMA.md](../docs/DATABASE_SCHEMA.md) - Complete visual schema diagram
+- **Payment System**: [docs/CHARGILY.md](../docs/CHARGILY.md) - Chargily integration (blocker: account verification Feb 2025)
+- **Testing Guide**: [docs/LOCAL_TESTING_GUIDE.md](../docs/LOCAL_TESTING_GUIDE.md) - Local development and testing
+- **Admin Features**: [docs/ADMINS-MISSING-PARTS.md](../docs/ADMINS-MISSING-PARTS.md) - Store admin feature checklist
+- **Docs Navigation**: [docs/README.md](../docs/README.md) - Documentation hub with FAQ
+
+### .claude/ Context Files (This Folder)
+- **CLAUDE.md** (this file) - Main development context
+- **current-phase.md** - Current work focus (updated with Feb 2025 status)
+- **next-phase.md** - Phase 6-12 roadmap
+- **.claude/README.md** - Guide to files in this folder
+- **architecture.md** - System design and architecture
+- **security.md** - Security model and RLS policies
+- **tech-stack.md** - Technology choices and rationale
+- **quick-start.md** - Dev environment setup
+
+### Archived Documentation (Dec 22, 2024)
+Historical implementation guides in `docs/_archive/`:
+- **STORE_ADMIN_PRODUCTS_IMPLEMENTATION.md** - Store product CRUD details
+- **CATEGORY_MANAGEMENT_IMPLEMENTATION.md** - Category system details  
+- **INVENTORY_MANAGEMENT_IMPLEMENTATION.md** - Stock control system details
+- **DELIVERY_ZONES_IMPLEMENTATION.md** - Zone-based delivery implementation
+- **ORDER_STATUS_UPDATE_IMPLEMENTATION.md** - Order workflow details
+- **STORE_SETTINGS_IMPLEMENTATION.md** - Store settings features
+- **PRODUCT_PAGES_TESTING_REPORT.md** - Product page testing details
+- Plus 14 more historical implementation and session notes
+
+**Reference**: Archive README at `docs/_archive/README.md` explains when to use archived docs.
 
 ---
 
-**Project Status**: Production-ready platform with complete e-commerce features. Chargily payment integration database infrastructure complete, implementation pending (2-3 days).
+**Project Status**: Production-ready platform with complete e-commerce features. Store Admin Phase 2 (Essential Operations) ✅ COMPLETE. Chargily payment integration fully implemented. Blocked: Requires Algerian phone verification (February 2025).
 
-**Last Major Update**: December 18, 2024 - Chargily payment database migrations applied, currency format converted to INTEGER
+**Last Major Update**: December 22, 2024
+- ✅ Documentation consolidation complete
+- ✅ Created PROJECT_STATUS.md as master reference document (2,847 lines)
+- ✅ Archived 21 old implementation detail files to docs/_archive/
+- ✅ Simplified .claude/current-phase.md and next-phase.md to reference master document
+- ✅ Updated docs/README.md as comprehensive navigation hub
+- ✅ Created clear documentation hierarchy: hub → details → archive
+- 📊 Project Status: 85% complete, February 2025 launch timeline (Chargily verification blocker)

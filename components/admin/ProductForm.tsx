@@ -43,6 +43,8 @@ interface ProductFormProps {
   initialData?: Partial<ProductFormData>
   isEditing?: boolean
   productId?: string
+  isStoreAdmin?: boolean
+  locale?: 'fr' | 'ar'
 }
 
 export default function ProductForm({
@@ -50,10 +52,13 @@ export default function ProductForm({
   categories,
   initialData,
   isEditing = false,
-  productId
+  productId,
+  isStoreAdmin = false,
+  locale = 'ar'
 }: ProductFormProps) {
   const router = useRouter()
   const supabase = createClient()
+  const isRTL = locale === 'ar'
 
   const [formData, setFormData] = useState<ProductFormData>({
     tenant_id: initialData?.tenant_id || '',
@@ -98,7 +103,12 @@ export default function ProductForm({
         if (error) throw error
       }
 
-      router.push('/admin/products')
+      // Redirect based on admin type
+      if (isStoreAdmin && tenants.length > 0) {
+        router.push(`/stores/${tenants[0].slug}/admin/products?locale=${locale}`)
+      } else {
+        router.push('/admin/products')
+      }
       router.refresh()
     } catch (err) {
       console.error('Error saving product:', err)
@@ -126,32 +136,34 @@ export default function ProductForm({
         </div>
       )}
 
-      {/* Store Selection */}
-      <div>
-        <label htmlFor="tenant_id" className="block text-sm font-medium text-gray-700">
-          Store *
-        </label>
-        <select
-          id="tenant_id"
-          name="tenant_id"
-          value={formData.tenant_id}
-          onChange={handleChange}
-          required
-          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-        >
-          <option value="">Select a store</option>
-          {tenants.map((tenant) => (
-            <option key={tenant.id} value={tenant.id}>
-              {tenant.name}
-            </option>
-          ))}
-        </select>
-      </div>
+      {/* Store Selection - Only show for global admin */}
+      {!isStoreAdmin && (
+        <div>
+          <label htmlFor="tenant_id" className="block text-sm font-medium text-gray-700">
+            Store *
+          </label>
+          <select
+            id="tenant_id"
+            name="tenant_id"
+            value={formData.tenant_id}
+            onChange={handleChange}
+            required
+            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+          >
+            <option value="">Select a store</option>
+            {tenants.map((tenant) => (
+              <option key={tenant.id} value={tenant.id}>
+                {tenant.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
       {/* Category Selection */}
       <div>
         <label htmlFor="category_id" className="block text-sm font-medium text-gray-700">
-          Category
+          {locale === 'ar' ? 'الفئة' : 'Catégorie'}
         </label>
         <select
           id="category_id"
@@ -159,13 +171,19 @@ export default function ProductForm({
           value={formData.category_id}
           onChange={handleChange}
           className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+          dir={isRTL ? 'rtl' : 'ltr'}
         >
-          <option value="">Select a category</option>
-          {categories.map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.name} {category.name_ar && `(${category.name_ar})`}
-            </option>
-          ))}
+          <option value="">{locale === 'ar' ? 'اختر الفئة' : 'Sélectionner une catégorie'}</option>
+          {categories.map((category) => {
+            const categoryName = locale === 'ar'
+              ? (category.name_ar || category.name)
+              : (category.name_fr || category.name)
+            return (
+              <option key={category.id} value={category.id}>
+                {categoryName}
+              </option>
+            )
+          })}
         </select>
       </div>
 
@@ -173,7 +191,7 @@ export default function ProductForm({
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div>
           <label htmlFor="name" className="block text-sm font-medium text-gray-700">
-            Product Name (English) *
+            {locale === 'ar' ? 'اسم المنتج (إنجليزي)' : 'Nom du produit (anglais)'} *
           </label>
           <input
             type="text"
@@ -187,7 +205,7 @@ export default function ProductForm({
         </div>
         <div>
           <label htmlFor="name_ar" className="block text-sm font-medium text-gray-700">
-            Product Name (Arabic)
+            {locale === 'ar' ? 'اسم المنتج (عربي)' : 'Nom du produit (arabe)'}
           </label>
           <input
             type="text"
@@ -201,7 +219,7 @@ export default function ProductForm({
         </div>
         <div>
           <label htmlFor="name_fr" className="block text-sm font-medium text-gray-700">
-            Product Name (French)
+            {locale === 'ar' ? 'اسم المنتج (فرنسي)' : 'Nom du produit (français)'}
           </label>
           <input
             type="text"
@@ -391,20 +409,26 @@ export default function ProductForm({
       </div>
 
       {/* Submit Buttons */}
-      <div className="flex items-center justify-end space-x-4">
+      <div className={`flex items-center justify-end space-x-4 ${isRTL ? 'flex-row-reverse space-x-reverse' : ''}`}>
         <button
           type="button"
           onClick={() => router.back()}
           className="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
         >
-          Cancel
+          {locale === 'ar' ? 'إلغاء' : 'Annuler'}
         </button>
         <button
           type="submit"
           disabled={loading}
           className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
         >
-          {loading ? 'Saving...' : (isEditing ? 'Update Product' : 'Create Product')}
+          {loading
+            ? (locale === 'ar' ? 'جاري الحفظ...' : 'Enregistrement...')
+            : (isEditing
+              ? (locale === 'ar' ? 'تحديث المنتج' : 'Mettre à jour le produit')
+              : (locale === 'ar' ? 'إنشاء المنتج' : 'Créer le produit')
+            )
+          }
         </button>
       </div>
     </form>

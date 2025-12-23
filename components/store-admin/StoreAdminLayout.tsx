@@ -8,7 +8,12 @@ import {
   Settings,
   Users,
   ArrowLeft,
-  Globe
+  Globe,
+  Warehouse,
+  MapPin,
+  TrendingUp,
+  UserCog,
+  Tag
 } from 'lucide-react'
 import { Database } from '@/lib/supabase/types'
 
@@ -32,9 +37,21 @@ export function StoreAdminLayout({ children, tenant, locale = 'ar' }: StoreAdmin
       current: true
     },
     {
+      name: locale === 'ar' ? 'التحليلات' : 'Analytique',
+      href: `/stores/${tenant.slug}/admin/analytics`,
+      icon: TrendingUp,
+      current: false
+    },
+    {
       name: locale === 'ar' ? 'المنتجات' : 'Produits',
       href: `/stores/${tenant.slug}/admin/products`,
       icon: Package,
+      current: false
+    },
+    {
+      name: locale === 'ar' ? 'المخزون' : 'Inventaire',
+      href: `/stores/${tenant.slug}/admin/inventory`,
+      icon: Warehouse,
       current: false
     },
     {
@@ -47,6 +64,24 @@ export function StoreAdminLayout({ children, tenant, locale = 'ar' }: StoreAdmin
       name: locale === 'ar' ? 'العملاء' : 'Clients',
       href: `/stores/${tenant.slug}/admin/customers`,
       icon: Users,
+      current: false
+    },
+    {
+      name: locale === 'ar' ? 'الموظفين' : 'Personnel',
+      href: `/stores/${tenant.slug}/admin/staff`,
+      icon: UserCog,
+      current: false
+    },
+    {
+      name: locale === 'ar' ? 'العروض والخصومات' : 'Promotions',
+      href: `/stores/${tenant.slug}/admin/promotions`,
+      icon: Tag,
+      current: false
+    },
+    {
+      name: locale === 'ar' ? 'مناطق التوصيل' : 'Zones de livraison',
+      href: `/stores/${tenant.slug}/admin/delivery-zones`,
+      icon: MapPin,
       current: false
     },
     {

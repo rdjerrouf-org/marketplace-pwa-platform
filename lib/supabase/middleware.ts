@@ -1,18 +1,37 @@
-import { createClient } from '@supabase/supabase-js'
+import { createServerClient } from '@supabase/ssr'
 import { NextRequest, NextResponse } from 'next/server'
 import { Database } from './types'
 
 export async function createMiddlewareSupabaseClient(req: NextRequest, res: NextResponse) {
-  return createClient<Database>(
+  return createServerClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return req.cookies.getAll()
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value, options }) => {
+            req.cookies.set(name, value)
+            res.cookies.set(name, value, options)
+          })
+        },
+      },
+    }
   )
 }
 
 export async function getSession(req: NextRequest, res: NextResponse) {
   const supabase = await createMiddlewareSupabaseClient(req, res)
-  const { data: { session } } = await supabase.auth.getSession()
-  return session
+  const { data: { user }, error } = await supabase.auth.getUser()
+  
+  if (error || !user) {
+    return null
+  }
+  
+  // Return a session-like object with the user
+  return { user }
 }
 
 export async function getUserProfile(req: NextRequest, res: NextResponse) {

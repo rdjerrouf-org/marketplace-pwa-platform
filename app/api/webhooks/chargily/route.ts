@@ -1,11 +1,15 @@
 /**
  * Chargily Payment Webhook Handler
  * Receives payment notifications from Chargily and updates order status
+ * 
+ * SECURITY: Implements HMAC-SHA256 signature verification for each tenant's API key
  */
 
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { headers } from 'next/headers'
+import { createHmac, timingSafeEqual } from 'crypto'
+import { decrypt } from '@/lib/encryption'
 import {
   sendPaymentSuccessEmail,
   sendPaymentFailedEmail,
@@ -26,32 +30,92 @@ const supabaseAdmin = createClient(
 )
 
 /**
- * Verify Chargily webhook signature
- * This ensures the webhook request actually came from Chargily
+ * Verify Chargily webhook signature using HMAC-SHA256
+ * 
+ * For multi-tenant SaaS: Each store has its own Chargily API key.
+ * We must look up the tenant's API key from metadata and verify the signature.
+ * 
+ * @param payload Raw request body as string
+ * @param signature Signature from 'signature' header
+ * @param tenantId Tenant ID from webhook metadata
+ * @returns Promise<boolean> true if signature is valid
  */
 async function verifyWebhookSignature(
   payload: string,
-  signature: string | null
-): Promise<boolean> {
+  signature: string | null,
+  tenantId: string | null
+): Promise<{ valid: boolean; error?: string }> {
+  // In development, allow skipping signature verification for testing
+  if (process.env.NODE_ENV === 'development' && process.env.SKIP_WEBHOOK_SIGNATURE === 'true') {
+    console.log('⚠️ Webhook: Skipping signature verification (SKIP_WEBHOOK_SIGNATURE=true)')
+    return { valid: true }
+  }
+
   if (!signature) {
-    console.error('🔴 Webhook: No signature provided')
-    return false
+    console.error('🔴 Webhook: No signature provided in headers')
+    return { valid: false, error: 'No signature provided' }
   }
 
-  // TODO: Implement actual signature verification using Chargily SDK
-  // For now, we'll accept all webhooks in development
-  // In production, this MUST be properly verified
-
-  if (process.env.NODE_ENV === 'development') {
-    console.log('⚠️ Webhook: Skipping signature verification in development mode')
-    return true
+  if (!tenantId) {
+    console.error('🔴 Webhook: No tenant_id in webhook metadata')
+    return { valid: false, error: 'No tenant_id in metadata' }
   }
 
-  // In production, verify the signature
-  // The Chargily SDK should provide a method like:
-  // return chargilyClient.verifyWebhookSignature(payload, signature)
+  try {
+    // Fetch tenant's encrypted API key from database
+    const { data: tenant, error: tenantError } = await supabaseAdmin
+      .from('tenants')
+      .select('chargily_api_secret_key_encrypted, chargily_enabled')
+      .eq('id', tenantId)
+      .single()
 
-  return true
+    if (tenantError || !tenant) {
+      console.error('🔴 Webhook: Tenant not found:', tenantId)
+      return { valid: false, error: 'Tenant not found' }
+    }
+
+    if (!tenant.chargily_enabled || !tenant.chargily_api_secret_key_encrypted) {
+      console.error('🔴 Webhook: Chargily not enabled for tenant:', tenantId)
+      return { valid: false, error: 'Chargily not configured for this store' }
+    }
+
+    // Decrypt the API secret key
+    let apiSecretKey: string
+    try {
+      apiSecretKey = decrypt(tenant.chargily_api_secret_key_encrypted)
+    } catch (decryptError) {
+      console.error('🔴 Webhook: Failed to decrypt API key:', decryptError)
+      return { valid: false, error: 'Failed to decrypt API key' }
+    }
+
+    // Calculate expected signature: HMAC-SHA256(payload, apiSecretKey)
+    const computedSignature = createHmac('sha256', apiSecretKey)
+      .update(payload)
+      .digest('hex')
+
+    // Use timing-safe comparison to prevent timing attacks
+    const signatureBuffer = Buffer.from(signature, 'utf8')
+    const computedBuffer = Buffer.from(computedSignature, 'utf8')
+
+    // Buffers must be same length for timingSafeEqual
+    if (signatureBuffer.length !== computedBuffer.length) {
+      console.error('🔴 Webhook: Signature length mismatch')
+      return { valid: false, error: 'Invalid signature' }
+    }
+
+    const isValid = timingSafeEqual(signatureBuffer, computedBuffer)
+
+    if (!isValid) {
+      console.error('🔴 Webhook: Signature mismatch for tenant:', tenantId)
+      return { valid: false, error: 'Invalid signature' }
+    }
+
+    console.log('✅ Webhook: Signature verified successfully for tenant:', tenantId)
+    return { valid: true }
+  } catch (error) {
+    console.error('🔴 Webhook: Signature verification error:', error)
+    return { valid: false, error: 'Signature verification failed' }
+  }
 }
 
 /**
@@ -380,24 +444,33 @@ export async function POST(request: NextRequest) {
 
     console.log('🔔 Webhook: Signature present:', !!signature)
 
-    // Verify webhook signature
-    const isValid = await verifyWebhookSignature(rawBody, signature)
+    // Parse webhook payload first to get tenant_id for signature verification
+    let payload: any
+    try {
+      payload = JSON.parse(rawBody)
+    } catch (parseError) {
+      console.error('🔴 Webhook: Invalid JSON payload')
+      return NextResponse.json({ error: 'Invalid JSON payload' }, { status: 400 })
+    }
 
-    if (!isValid) {
-      console.error('🔴 Webhook: Invalid signature')
+    const { type, data } = payload
+    const tenantId = data?.metadata?.tenant_id || null
+
+    console.log('🔔 Webhook: Event type:', type)
+    console.log('🔔 Webhook: Tenant ID:', tenantId)
+
+    // Verify webhook signature using tenant's API key
+    const signatureResult = await verifyWebhookSignature(rawBody, signature, tenantId)
+
+    if (!signatureResult.valid) {
+      console.error('🔴 Webhook: Signature verification failed:', signatureResult.error)
       return NextResponse.json(
-        { error: 'Invalid signature' },
+        { error: signatureResult.error || 'Invalid signature' },
         { status: 403 }
       )
     }
 
     console.log('✅ Webhook: Signature verified')
-
-    // Parse webhook payload
-    const payload = JSON.parse(rawBody)
-    const { type, data } = payload
-
-    console.log('🔔 Webhook: Event type:', type)
     console.log('🔔 Webhook: Event data:', JSON.stringify(data, null, 2))
 
     // Handle different webhook events

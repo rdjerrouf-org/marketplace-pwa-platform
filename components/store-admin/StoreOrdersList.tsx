@@ -4,16 +4,14 @@ import { useState } from 'react'
 import {
   ShoppingCart,
   Eye,
-  CheckCircle,
-  XCircle,
-  Clock,
-  Package,
-  Truck,
   Search,
   Filter
 } from 'lucide-react'
 import Link from 'next/link'
 import { Database } from '@/lib/supabase/types'
+import { OrderStatusSelector } from './OrderStatusSelector'
+import ExportButton from './ExportButton'
+import { exportOrdersToCSV } from '@/app/actions/exports'
 
 type DbTenant = Database['public']['Tables']['tenants']['Row']
 type DbOrder = Database['public']['Tables']['orders']['Row']
@@ -33,9 +31,10 @@ interface StoreOrdersListProps {
   tenant: DbTenant
   locale?: 'fr' | 'ar'
   statusFilter?: string
+  canEditOrders?: boolean  // Permission to update order status
 }
 
-export function StoreOrdersList({ orders, tenant, locale = 'ar', statusFilter }: StoreOrdersListProps) {
+export function StoreOrdersList({ orders, tenant, locale = 'ar', statusFilter, canEditOrders = true }: StoreOrdersListProps) {
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedStatus, setSelectedStatus] = useState(statusFilter || 'all')
   const isRTL = locale === 'ar'
@@ -50,30 +49,6 @@ export function StoreOrdersList({ orders, tenant, locale = 'ar', statusFilter }:
     { value: 'cancelled', label: locale === 'ar' ? 'ملغي' : 'Annulé' }
   ]
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'pending': return 'bg-yellow-100 text-yellow-800'
-      case 'confirmed': return 'bg-blue-100 text-blue-800'
-      case 'processing': return 'bg-purple-100 text-purple-800'
-      case 'out_for_delivery': return 'bg-orange-100 text-orange-800'
-      case 'delivered': return 'bg-green-100 text-green-800'
-      case 'cancelled': return 'bg-red-100 text-red-800'
-      default: return 'bg-gray-100 text-gray-800'
-    }
-  }
-
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case 'pending': return <Clock className="w-4 h-4" />
-      case 'confirmed': return <CheckCircle className="w-4 h-4" />
-      case 'processing': return <Package className="w-4 h-4" />
-      case 'out_for_delivery': return <Truck className="w-4 h-4" />
-      case 'delivered': return <CheckCircle className="w-4 h-4" />
-      case 'cancelled': return <XCircle className="w-4 h-4" />
-      default: return <Clock className="w-4 h-4" />
-    }
-  }
-
   const filteredOrders = orders.filter(order => {
     const matchesSearch = order.order_number.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          order.customer_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -87,16 +62,25 @@ export function StoreOrdersList({ orders, tenant, locale = 'ar', statusFilter }:
   return (
     <div className={`${isRTL ? 'text-right' : 'text-left'}`}>
       {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">
-          {locale === 'ar' ? 'إدارة الطلبات' : 'Gestion des commandes'}
-        </h1>
-        <p className="text-gray-600 mt-2">
-          {locale === 'ar'
-            ? `إدارة طلبات العملاء في متجر ${tenant.name_ar || tenant.name}`
-            : `Gérez les commandes des clients du magasin ${tenant.name_fr || tenant.name}`
-          }
-        </p>
+      <div className={`mb-8 flex flex-col sm:flex-row ${isRTL ? 'sm:flex-row-reverse' : ''} justify-between items-start sm:items-center gap-4`}>
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">
+            {locale === 'ar' ? 'إدارة الطلبات' : 'Gestion des commandes'}
+          </h1>
+          <p className="text-gray-600 mt-2">
+            {locale === 'ar'
+              ? `إدارة طلبات العملاء في متجر ${tenant.name_ar || tenant.name}`
+              : `Gérez les commandes des clients du magasin ${tenant.name_fr || tenant.name}`
+            }
+          </p>
+        </div>
+        {/* Export Button */}
+        <ExportButton
+          onExport={async () => await exportOrdersToCSV(tenant.id, locale)}
+          filename={`orders-${tenant.slug}-${new Date().toISOString().split('T')[0]}`}
+          label={locale === 'ar' ? 'تصدير الطلبات' : 'Exporter les Commandes'}
+          locale={locale}
+        />
       </div>
 
       {/* Filters */}
@@ -150,10 +134,13 @@ export function StoreOrdersList({ orders, tenant, locale = 'ar', statusFilter }:
                 <div>
                   <div className={`flex items-center gap-2 mb-2 ${isRTL ? 'flex-row-reverse' : ''}`}>
                     <h3 className="text-lg font-semibold text-gray-900">#{order.order_number}</h3>
-                    <span className={`px-3 py-1 text-xs rounded-full flex items-center gap-1 ${getStatusColor(order.status)}`}>
-                      {getStatusIcon(order.status)}
-                      {statusOptions.find(s => s.value === order.status)?.label || order.status}
-                    </span>
+                    <OrderStatusSelector
+                      orderId={order.id}
+                      currentStatus={order.status}
+                      tenantSlug={tenant.slug}
+                      locale={locale}
+                      canEdit={canEditOrders}
+                    />
                   </div>
                   <p className="text-gray-600">{order.customer_name}</p>
                   <p className="text-sm text-gray-500">{order.customer_phone}</p>

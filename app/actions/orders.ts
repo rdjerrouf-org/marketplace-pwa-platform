@@ -20,7 +20,8 @@ const checkoutSchema = z.object({
 
 const orderStatusSchema = z.object({
   order_id: z.string().uuid(),
-  status: z.enum(['pending', 'confirmed', 'preparing', 'out_for_delivery', 'delivered', 'cancelled']),
+  status: z.enum(['pending', 'confirmed', 'processing', 'out_for_delivery', 'delivered', 'cancelled']),
+  tenant_slug: z.string().optional(),  // For revalidating store admin pages
 })
 
 export async function createOrder(input: z.infer<typeof checkoutSchema>) {
@@ -290,14 +291,14 @@ export async function createOrder(input: z.infer<typeof checkoutSchema>) {
 export async function updateOrderStatus(input: z.infer<typeof orderStatusSchema>) {
   try {
     const validated = orderStatusSchema.parse(input)
-    const supabase = createServerActionClient()
+    const supabase = await createServerActionClient()
 
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) {
       return { success: false, error: 'Authentication required' }
     }
 
-    // Check if user has permission to update this order (admin check could be added here)
+    // Get order details
     const { data: order } = await supabase
       .from('orders')
       .select('user_id, tenant_id')
@@ -308,14 +309,34 @@ export async function updateOrderStatus(input: z.infer<typeof orderStatusSchema>
       return { success: false, error: 'Order not found' }
     }
 
-    // For now, only allow users to cancel their own orders
-    if (validated.status === 'cancelled' && order.user_id !== user.id) {
-      return { success: false, error: 'Not authorized to cancel this order' }
+    // Check if user is a store admin for this order's tenant
+    const { data: storeAdmin } = await supabase
+      .from('store_admins')
+      .select('permissions')
+      .eq('user_id', user.id)
+      .eq('tenant_id', order.tenant_id)
+      .eq('is_active', true)
+      .single()
+
+    const isStoreAdmin = storeAdmin && storeAdmin.permissions?.orders === true
+    const isOrderOwner = order.user_id === user.id
+
+    // Authorization logic:
+    // - Store admins with orders permission can update any order status
+    // - Regular users can only cancel their own pending orders
+    if (!isStoreAdmin) {
+      if (!isOrderOwner) {
+        return { success: false, error: 'Not authorized to update this order' }
+      }
+      if (validated.status !== 'cancelled') {
+        return { success: false, error: 'Users can only cancel their own orders' }
+      }
     }
 
+    // Update order status
     const { error } = await supabase
       .from('orders')
-      .update({ 
+      .update({
         status: validated.status,
         updated_at: new Date().toISOString()
       })
@@ -325,8 +346,12 @@ export async function updateOrderStatus(input: z.infer<typeof orderStatusSchema>
       return { success: false, error: 'Failed to update order status' }
     }
 
+    // Revalidate relevant pages
     revalidatePath('/admin/orders')
     revalidatePath('/orders')
+    if (validated.tenant_slug) {
+      revalidatePath(`/stores/${validated.tenant_slug}/admin/orders`)
+    }
 
     return { success: true }
 

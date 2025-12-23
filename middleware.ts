@@ -10,6 +10,26 @@ export async function middleware(request: NextRequest) {
   const storeMatch = path.match(/^\/stores\/([^\/]+)/)
   const tenantSlug = storeMatch ? storeMatch[1] : null
 
+  // Get tenant ID early so we can use it for admin checks
+  let tenantId: string | null = null
+  if (tenantSlug) {
+    const { data: tenant } = await supabase
+      .from('tenants')
+      .select('id, is_active')
+      .eq('slug', tenantSlug)
+      .eq('is_active', true)
+      .single()
+
+    if (!tenant) {
+      return NextResponse.redirect(new URL('/', request.url))
+    }
+
+    tenantId = tenant.id
+    // Set tenant ID in headers for server components
+    response.headers.set('x-tenant-id', tenant.id)
+    response.headers.set('x-tenant-slug', tenantSlug)
+  }
+
   // Handle auth routes
   if (path.includes('/auth/')) {
     const session = await getSession(request, response)
@@ -31,7 +51,7 @@ export async function middleware(request: NextRequest) {
   }
 
   // Handle store admin routes
-  if (path.includes('/admin') && tenantSlug) {
+  if (path.includes('/admin') && tenantSlug && tenantId) {
     const session = await getSession(request, response)
     if (!session) {
       return NextResponse.redirect(
@@ -44,36 +64,19 @@ export async function middleware(request: NextRequest) {
       .from('store_admins')
       .select('*')
       .eq('user_id', session.user.id)
-      .eq('tenant_id', response.headers.get('x-tenant-id'))
+      .eq('tenant_id', tenantId)
       .eq('is_active', true)
       .single()
 
     if (!storeAdmin) {
       // User is not authorized for this store's admin
+      console.log('🔴 Middleware: User not authorized for store admin:', session.user.id, tenantId)
       return NextResponse.redirect(new URL(`/stores/${tenantSlug}`, request.url))
     }
 
     // Set store admin permissions in headers for use in components
     response.headers.set('x-store-admin-role', storeAdmin.role)
     response.headers.set('x-store-admin-permissions', JSON.stringify(storeAdmin.permissions))
-  }
-
-  // Validate tenant exists for store routes
-  if (tenantSlug && !path.includes('/auth/')) {
-    const { data: tenant } = await supabase
-      .from('tenants')
-      .select('id, is_active')
-      .eq('slug', tenantSlug)
-      .eq('is_active', true)
-      .single()
-
-    if (!tenant) {
-      return NextResponse.redirect(new URL('/', request.url))
-    }
-
-    // Set tenant ID in headers for server components
-    response.headers.set('x-tenant-id', tenant.id)
-    response.headers.set('x-tenant-slug', tenantSlug)
   }
 
   return response

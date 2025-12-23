@@ -6,8 +6,9 @@ import Image from 'next/image'
 import { Button } from '@/components/ui/button'
 import { createOrder } from '@/app/actions/orders'
 import { createCheckoutSession } from '@/app/actions/payments'
+import { validatePromotionCode, recordPromotionUsage, type Promotion } from '@/app/actions/promotions'
 import { PaymentMethodSelector } from '@/components/shop/PaymentMethodSelector'
-import { ShoppingBag, MapPin, User, Phone, Mail, Loader2 } from 'lucide-react'
+import { ShoppingBag, MapPin, User, Phone, Mail, Loader2, Tag, Check, X } from 'lucide-react'
 
 interface CheckoutFormProps {
   tenant: any
@@ -49,14 +50,22 @@ export function CheckoutForm({ tenant, cartItems, userProfile, locale }: Checkou
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
 
+  // Promotion code state
+  const [promotionCode, setPromotionCode] = useState('')
+  const [applyingPromotion, setApplyingPromotion] = useState(false)
+  const [appliedPromotion, setAppliedPromotion] = useState<Promotion | null>(null)
+  const [promotionDiscount, setPromotionDiscount] = useState(0)
+  const [promotionError, setPromotionError] = useState<string | null>(null)
+
   // Calculate totals
   const subtotal = cartItems.reduce((sum, item) => {
     const product = item.products
     return sum + (product.price * item.quantity)
   }, 0)
 
-  const deliveryFee = tenant.delivery_fee || 0
-  const total = subtotal + deliveryFee
+  const deliveryFee = appliedPromotion?.type === 'free_shipping' ? 0 : (tenant.delivery_fee || 0)
+  const discount = promotionDiscount
+  const total = Math.max(0, subtotal + deliveryFee - discount)
 
   const formatPrice = (price: number) => `${price.toFixed(2)} DZD`
 
@@ -65,6 +74,66 @@ export function CheckoutForm({ tenant, cartItems, userProfile, locale }: Checkou
     if (errors[field]) {
       setErrors(prev => ({ ...prev, [field]: '' }))
     }
+  }
+
+  /**
+   * Handle Apply Promotion Code
+   */
+  const handleApplyPromotion = async () => {
+    if (!promotionCode.trim()) return
+
+    setApplyingPromotion(true)
+    setPromotionError(null)
+
+    try {
+      // Get user ID from userProfile or auth
+      const userId = userProfile?.id || ''
+      if (!userId) {
+        throw new Error('User not authenticated')
+      }
+
+      // Prepare cart items for validation
+      const items = cartItems.map(item => ({
+        product_id: item.products.id,
+        quantity: item.quantity,
+        price: item.products.price
+      }))
+
+      // Validate promotion code
+      const result = await validatePromotionCode(
+        promotionCode.trim(),
+        tenant.id,
+        userId,
+        subtotal,
+        items
+      )
+
+      if (result.valid && result.promotion) {
+        setAppliedPromotion(result.promotion)
+        setPromotionDiscount(result.discount_amount || 0)
+        setPromotionError(null)
+      } else {
+        setPromotionError(result.error || 'Invalid promotion code')
+        setAppliedPromotion(null)
+        setPromotionDiscount(0)
+      }
+    } catch (err) {
+      setPromotionError(err instanceof Error ? err.message : 'Failed to apply promotion')
+      setAppliedPromotion(null)
+      setPromotionDiscount(0)
+    } finally {
+      setApplyingPromotion(false)
+    }
+  }
+
+  /**
+   * Handle Remove Promotion
+   */
+  const handleRemovePromotion = () => {
+    setPromotionCode('')
+    setAppliedPromotion(null)
+    setPromotionDiscount(0)
+    setPromotionError(null)
   }
 
   const validateForm = () => {
@@ -132,10 +201,13 @@ export function CheckoutForm({ tenant, cartItems, userProfile, locale }: Checkou
         tenant_id: tenant.id,
         tenant_slug: tenant.slug,
         ...formData,
+        promotion_id: appliedPromotion?.id || null,
+        discount_amount: promotionDiscount,
       }
 
       console.log('🛒 CheckoutForm: Calling createOrder action...')
       console.log('🛒 CheckoutForm: Order data:', orderData)
+      console.log('🛒 CheckoutForm: Applied promotion:', appliedPromotion?.code, 'Discount:', promotionDiscount)
 
       const result = await createOrder(orderData)
 
@@ -145,6 +217,22 @@ export function CheckoutForm({ tenant, cartItems, userProfile, locale }: Checkou
         console.log('🟢 CheckoutForm: Order created successfully!')
         console.log('🟢 CheckoutForm: Order ID:', result.order?.id)
         console.log('🟢 CheckoutForm: Order number:', result.order?.order_number)
+
+        // Record promotion usage if promotion was applied
+        if (appliedPromotion && promotionDiscount > 0 && result.order?.id) {
+          console.log('🎟️ CheckoutForm: Recording promotion usage...')
+          const userId = userProfile?.id || ''
+          await recordPromotionUsage(
+            appliedPromotion.id,
+            result.order.id,
+            userId,
+            tenant.id,
+            promotionDiscount,
+            subtotal + (appliedPromotion.type === 'free_shipping' ? 0 : deliveryFee),
+            total
+          )
+          console.log('🟢 CheckoutForm: Promotion usage recorded')
+        }
 
         // Check if card payment was selected
         if (formData.payment_method === 'card') {
@@ -237,15 +325,97 @@ export function CheckoutForm({ tenant, cartItems, userProfile, locale }: Checkou
             </ul>
           </div>
 
+          {/* Promotion Code Section */}
           <div className="border-t border-gray-200 pt-4 mt-6">
+            {!appliedPromotion ? (
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-gray-700">
+                  <Tag className="inline h-4 w-4 mr-1" />
+                  {locale === 'ar' ? 'كود الخصم' : 'Code promo'}
+                </label>
+                <div className={`flex gap-2 ${isRTL ? 'flex-row-reverse' : ''}`}>
+                  <input
+                    type="text"
+                    value={promotionCode}
+                    onChange={(e) => setPromotionCode(e.target.value.toUpperCase())}
+                    placeholder={locale === 'ar' ? 'أدخل الكود' : 'Entrez le code'}
+                    className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm uppercase"
+                    disabled={applyingPromotion}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleApplyPromotion}
+                    disabled={!promotionCode.trim() || applyingPromotion}
+                    className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {applyingPromotion ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      locale === 'ar' ? 'تطبيق' : 'Appliquer'
+                    )}
+                  </button>
+                </div>
+                {promotionError && (
+                  <p className="text-sm text-red-600 flex items-center gap-1">
+                    <X className="w-4 h-4" />
+                    {promotionError}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+                <div className={`flex items-center justify-between ${isRTL ? 'flex-row-reverse' : ''}`}>
+                  <div className="flex items-center gap-2">
+                    <Check className="w-5 h-5 text-green-600" />
+                    <div>
+                      <p className="text-sm font-medium text-green-900">
+                        {appliedPromotion.code}
+                      </p>
+                      <p className="text-xs text-green-700">
+                        {appliedPromotion.name}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleRemovePromotion}
+                    className="p-1 hover:bg-green-100 rounded transition-colors"
+                    title={locale === 'ar' ? 'إزالة' : 'Retirer'}
+                  >
+                    <X className="w-4 h-4 text-green-700" />
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Totals */}
+          <div className="border-t border-gray-200 pt-4 mt-4">
             <div className={`flex justify-between text-base font-medium text-gray-900 ${isRTL ? 'flex-row-reverse' : ''}`}>
               <p>{locale === 'ar' ? 'المجموع الفرعي' : 'Sous-total'}</p>
               <p>{formatPrice(subtotal)}</p>
             </div>
             <div className={`flex justify-between text-base text-gray-600 mt-2 ${isRTL ? 'flex-row-reverse' : ''}`}>
               <p>{locale === 'ar' ? 'رسوم التوصيل' : 'Frais de livraison'}</p>
-              <p>{formatPrice(deliveryFee)}</p>
+              <p>
+                {appliedPromotion?.type === 'free_shipping' ? (
+                  <span className="text-green-600 font-medium">
+                    {locale === 'ar' ? 'مجاناً' : 'Gratuit'}
+                  </span>
+                ) : (
+                  formatPrice(deliveryFee)
+                )}
+              </p>
             </div>
+            {discount > 0 && (
+              <div className={`flex justify-between text-base text-green-600 mt-2 ${isRTL ? 'flex-row-reverse' : ''}`}>
+                <p className="font-medium">
+                  <Tag className="inline h-4 w-4 mr-1" />
+                  {locale === 'ar' ? 'الخصم' : 'Réduction'}
+                </p>
+                <p className="font-medium">-{formatPrice(discount)}</p>
+              </div>
+            )}
             <div className={`flex justify-between text-base font-medium text-gray-900 mt-4 pt-4 border-t ${isRTL ? 'flex-row-reverse' : ''}`}>
               <p>{locale === 'ar' ? 'المجموع الكلي' : 'Total'}</p>
               <p>{formatPrice(total)}</p>

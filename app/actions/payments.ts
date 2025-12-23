@@ -215,7 +215,7 @@ export async function createCheckoutSession(orderId: string) {
     const amountInCents = order.total * 100
 
     // Create checkout session
-    const checkout = await chargilyClient.createCheckout({
+    const checkoutData = {
       amount: amountInCents, // Amount in cents!
       currency: 'dzd',
       success_url: `${process.env.NEXT_PUBLIC_APP_URL}/stores/${order.tenant.slug}/orders/${orderId}?payment=success`,
@@ -228,7 +228,13 @@ export async function createCheckoutSession(orderId: string) {
         tenant_id: order.tenant_id,
         order_number: order.order_number,
       },
-    })
+    }
+    
+    console.log('🔵 Chargily: Creating checkout with data:', JSON.stringify(checkoutData, null, 2))
+    console.log('🔵 Chargily: Mode:', order.tenant.chargily_mode)
+    console.log('🔵 Chargily: Order total:', order.total, '→ Amount in cents:', amountInCents)
+    
+    const checkout = await chargilyClient.createCheckout(checkoutData)
 
     // Save payment transaction
     const { error: transactionError } = await supabase

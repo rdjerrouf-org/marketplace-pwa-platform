@@ -14,6 +14,8 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import { Database } from '@/lib/supabase/types'
+import ExportButton from './ExportButton'
+import { exportProductsToCSV } from '@/app/actions/exports'
 
 type DbTenant = Database['public']['Tables']['tenants']['Row']
 type DbProduct = Database['public']['Tables']['products']['Row']
@@ -81,7 +83,7 @@ export function StoreProductsList({
     <div className={`${isRTL ? 'text-right' : 'text-left'}`}>
       {/* Header */}
       <div className="mb-8">
-        <div className={`flex items-center justify-between mb-6 ${isRTL ? 'flex-row-reverse' : ''}`}>
+        <div className={`flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6 ${isRTL ? 'sm:flex-row-reverse' : ''}`}>
           <div>
             <h1 className="text-3xl font-bold text-gray-900">
               {locale === 'ar' ? 'إدارة المنتجات' : 'Gestion des produits'}
@@ -93,18 +95,27 @@ export function StoreProductsList({
               }
             </p>
           </div>
-          {canEditProducts && (
-            <Link
-              href={`/stores/${tenant.slug}/admin/products/new?locale=${locale}`}
-              className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-            >
-              <Plus className="w-5 h-5 mr-2" />
-              {locale === 'ar' ? 'إضافة منتج' : 'Ajouter un produit'}
-            </Link>
-          )}
+          <div className={`flex items-center gap-3 ${isRTL ? 'flex-row-reverse' : ''}`}>
+            <ExportButton
+              onExport={async () => await exportProductsToCSV(tenant.id, locale)}
+              filename={`products-${tenant.slug}-${new Date().toISOString().split('T')[0]}`}
+              label={locale === 'ar' ? 'تصدير المنتجات' : 'Exporter les Produits'}
+              locale={locale}
+            />
+            {canEditProducts && (
+              <Link
+                href={`/stores/${tenant.slug}/admin/products/new?locale=${locale}`}
+                className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              >
+                <Plus className="w-5 h-5 mr-2" />
+                {locale === 'ar' ? 'إضافة منتج' : 'Ajouter un produit'}
+              </Link>
+            )}
+          </div>
         </div>
+      </div>
 
-        {/* Filters */}
+      {/* Filters */}
         <div className={`grid grid-cols-1 md:grid-cols-3 gap-4 ${isRTL ? 'text-right' : ''}`}>
           {/* Search */}
           <div className="relative">
@@ -151,7 +162,6 @@ export function StoreProductsList({
             </select>
           </div>
         </div>
-      </div>
 
       {/* Products Count */}
       <div className="mb-4">
