@@ -239,6 +239,44 @@ export async function testRLSPolicies() {
 
 ## Common RLS Gotchas & Solutions
 
+### 0. Infinite Recursion (error 42P17) — most critical gotcha
+
+**Problem A — Self-referential policies**: A policy on `store_admins` that queries `store_admins`
+in its own `USING` clause will recurse infinitely.
+
+**Problem B — `FOR ALL` on public-read tables**: `FOR ALL` covers SELECT too. If a `categories`
+policy uses `FOR ALL` and references `store_admins`, even anonymous reads hit the store_admins
+RLS check, which may itself recurse.
+
+**Fix**: Use a `SECURITY DEFINER` function for any cross-table check, and split `FOR ALL` into
+explicit `FOR INSERT`, `FOR UPDATE`, `FOR DELETE`:
+
+```sql
+-- Step 1: SECURITY DEFINER helper — runs as function owner, bypasses RLS
+CREATE OR REPLACE FUNCTION public.check_store_admin_role(p_tenant_id uuid, p_role text DEFAULT NULL)
+RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path = public STABLE AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.store_admins
+    WHERE tenant_id = p_tenant_id AND user_id = auth.uid()
+      AND is_active = true AND (p_role IS NULL OR role = p_role)
+  );
+$$;
+
+-- Step 2: Split the ALL policy into DML-only (SELECT reads remain unaffected)
+-- ❌ BAD — FOR ALL means SELECT also evaluates this policy:
+-- CREATE POLICY categories_admin ON public.categories FOR ALL ...
+
+-- ✅ GOOD — only DML operations check store_admins:
+CREATE POLICY categories_store_admin_write ON public.categories
+  FOR INSERT TO authenticated WITH CHECK (public.check_store_admin_role(tenant_id));
+CREATE POLICY categories_store_admin_update ON public.categories
+  FOR UPDATE TO authenticated USING (public.check_store_admin_role(tenant_id));
+CREATE POLICY categories_store_admin_delete ON public.categories
+  FOR DELETE TO authenticated USING (public.check_store_admin_role(tenant_id));
+```
+
+This pattern is implemented in migration `20260512000002_fix_rls_infinite_recursion.sql`.
+
 ### 1. JWT Claims Not Available
 ```sql
 -- Always check if JWT exists

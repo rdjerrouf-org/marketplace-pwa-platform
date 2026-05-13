@@ -104,6 +104,42 @@ If sensitive data is accidentally committed:
 - Always enable RLS on tables with sensitive data
 - Test RLS policies with different user roles
 - Never bypass RLS in production code
+- **Never use `FOR ALL` for write-only policies** — `ALL` includes `SELECT`, so even public reads
+  will evaluate the policy and can cause infinite recursion if it references another RLS-protected table
+- **Avoid self-referential policies** — if a policy on `table_x` queries `table_x` in its `USING`
+  clause, PostgreSQL will recurse infinitely (error code `42P17`). Use a `SECURITY DEFINER`
+  function instead (see template below).
+
+#### Self-Referential RLS Fix Pattern
+
+When a table's policy needs to check the same table (e.g. `store_admins` checking if the current
+user is an owner in `store_admins`), create a `SECURITY DEFINER` helper function — it runs as the
+function owner and bypasses RLS, breaking the cycle:
+
+```sql
+-- SECURITY DEFINER function: queries store_admins without triggering its own RLS
+CREATE OR REPLACE FUNCTION public.check_store_admin_role(p_tenant_id uuid, p_role text DEFAULT NULL)
+RETURNS boolean
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = public
+STABLE
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.store_admins
+    WHERE tenant_id = p_tenant_id
+      AND user_id = auth.uid()
+      AND is_active = true
+      AND (p_role IS NULL OR role = p_role)
+  );
+$$;
+
+-- Now policies on store_admins (and any table that checks store_admins) use the function,
+-- not a raw subquery, which would re-trigger RLS on store_admins:
+CREATE POLICY store_admins_owner_view_tenant ON public.store_admins
+  FOR SELECT TO authenticated
+  USING (public.check_store_admin_role(tenant_id));
+```
 
 ### API Key Management
 ```env

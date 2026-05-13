@@ -2,6 +2,25 @@
 
 All notable changes to the Grocery PWA Platform will be documented in this file.
 
+## [2026-05-12] - Bug Fixes: RLS Infinite Recursion + Orders 500 + next-intl Config
+
+### Fixed
+- **`/stores/[slug]/orders` → HTTP 500**: Removed unused `getTranslations('orders')` call that
+  crashed because the `next-intl` plugin was not wired into `next.config.ts`. Added
+  `createNextIntlPlugin` wrapper to `next.config.ts` so server-side `getTranslations` /
+  `useTranslations` work across all routes.
+- **"Error fetching categories/products" on store homepage**: Root cause was infinite recursion
+  (PostgreSQL error `42P17`) in `store_admins` RLS policies — they referenced `store_admins`
+  inside their own `USING` clauses. Compounded by `categories` and `products` using `FOR ALL`
+  policies (which include SELECT), so every public read triggered the recursive check. Fixed by:
+  - Introducing `check_store_admin_role()` as a `SECURITY DEFINER` function that queries
+    `store_admins` outside RLS context, breaking the cycle.
+  - Splitting `FOR ALL` policies on `categories`, `products`, and `store_admins` into explicit
+    `FOR INSERT`, `FOR UPDATE`, `FOR DELETE` policies so `SELECT` reads are never affected.
+  - Migration: `supabase/migrations/20260512000002_fix_rls_infinite_recursion.sql`
+
+---
+
 ## [2025-09-20] - Major Feature Release: Order Processing & Performance Optimization
 
 ### 🛒 Order Processing & Checkout System
