@@ -103,7 +103,7 @@ export function StoreLayout({ children, tenant, categories = [], locale = 'fr' }
         <div className="max-w-6xl mx-auto px-4 py-8">
           <div className={`grid grid-cols-1 md:grid-cols-2 gap-6 ${isRTL ? 'text-right' : 'text-left'}`}>
             <div>
-              <h3 className="font-semibold text-gray-900 mb-3" style={{ color: tenant.primary_color }}>
+              <h3 className="font-semibold text-gray-900 mb-3" style={{ color: tenant.primary_color ?? undefined }}>
                 {storeName}
               </h3>
               <div className="space-y-2 text-sm text-gray-600">

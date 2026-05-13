@@ -50,7 +50,7 @@ export default async function DeliveryZonesPage({ params, searchParams }: Delive
   }
 
   // Check if user has settings permission (delivery zones are part of settings)
-  if (!storeAdmin.permissions?.settings) {
+  if (!(storeAdmin.permissions as Record<string, boolean>)?.settings) {
     redirect(`/stores/${resolvedParams.slug}/admin?locale=${locale}`)
   }
 
@@ -65,10 +65,10 @@ export default async function DeliveryZonesPage({ params, searchParams }: Delive
   return (
     <StoreAdminLayout tenant={tenant} locale={locale}>
       <DeliveryZonesList
-        zones={deliveryZones || []}
+        zones={(deliveryZones || []) as any}
         tenant={tenant}
         locale={locale}
-        canManageZones={storeAdmin.permissions?.settings === true}
+        canManageZones={(storeAdmin.permissions as Record<string, boolean>)?.settings === true}
       />
     </StoreAdminLayout>
   )

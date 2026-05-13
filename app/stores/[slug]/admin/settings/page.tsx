@@ -53,7 +53,7 @@ export default async function StoreSettingsPage({ params, searchParams }: StoreS
   }
 
   // Check if user has settings permission
-  if (!storeAdmin.permissions?.settings) {
+  if (!(storeAdmin.permissions as Record<string, boolean>)?.settings) {
     redirect(`/stores/${resolvedParams.slug}/admin?locale=${locale}`)
   }
 
@@ -69,6 +69,8 @@ export default async function StoreSettingsPage({ params, searchParams }: StoreS
       return { success: false, error: 'Not authenticated' }
     }
 
+    if (!tenant) return { success: false, error: 'Tenant not found' }
+
     const { data: storeAdmin } = await supabase
       .from('store_admins')
       .select('permissions, tenant_id')
@@ -77,7 +79,7 @@ export default async function StoreSettingsPage({ params, searchParams }: StoreS
       .eq('is_active', true)
       .single()
 
-    if (!storeAdmin || !storeAdmin.permissions?.settings) {
+    if (!storeAdmin || !(storeAdmin.permissions as Record<string, boolean>)?.settings) {
       return { success: false, error: 'Not authorized' }
     }
 
@@ -219,7 +221,7 @@ export default async function StoreSettingsPage({ params, searchParams }: StoreS
           </Link>
         </div>
 
-        <form action={updateStoreSettings} className="space-y-6">
+        <form action={updateStoreSettings as unknown as (fd: FormData) => Promise<void>} className="space-y-6">
           {/* General Settings Section */}
           <div className="bg-white rounded-lg shadow border border-gray-200 p-6">
             <div className={`flex items-center gap-2 mb-6 ${isRTL ? 'flex-row-reverse' : ''}`}>
@@ -398,7 +400,7 @@ export default async function StoreSettingsPage({ params, searchParams }: StoreS
                 </label>
                 <input
                   type="text"
-                  value={tenant.currency}
+                  value={tenant.currency ?? ''}
                   disabled
                   className={`w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-600 cursor-not-allowed ${isRTL ? 'text-right' : ''}`}
                 />
@@ -414,7 +416,7 @@ export default async function StoreSettingsPage({ params, searchParams }: StoreS
                   <input
                     type="number"
                     name="minimum_order"
-                    defaultValue={tenant.minimum_order}
+                    defaultValue={tenant.minimum_order ?? 0}
                     min="0"
                     step="100"
                     className={`flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${isRTL ? 'text-right' : ''}`}
@@ -434,7 +436,7 @@ export default async function StoreSettingsPage({ params, searchParams }: StoreS
                   <input
                     type="number"
                     name="delivery_fee"
-                    defaultValue={tenant.delivery_fee}
+                    defaultValue={tenant.delivery_fee ?? 0}
                     min="0"
                     step="50"
                     className={`flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${isRTL ? 'text-right' : ''}`}

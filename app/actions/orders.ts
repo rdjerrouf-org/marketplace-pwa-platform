@@ -143,12 +143,14 @@ export async function createOrder(input: z.infer<typeof checkoutSchema>) {
       minimumOrder: tenant.minimum_order
     })
 
-    if (subtotal < tenant.minimum_order) {
+    // Use nullish coalescing so that a null minimum_order means no minimum
+    const minimumOrder = tenant.minimum_order ?? 0
+    if (subtotal < minimumOrder) {
       console.error('🔴 Server: Order below minimum:', {
         subtotal,
-        minimum: tenant.minimum_order
+        minimum: minimumOrder
       })
-      return { success: false, error: `Minimum order amount is ${tenant.minimum_order} DZD` }
+      return { success: false, error: `Minimum order amount is ${minimumOrder} DZD` }
     }
 
     const deliveryFee = tenant.delivery_fee || 0
@@ -274,11 +276,11 @@ export async function createOrder(input: z.infer<typeof checkoutSchema>) {
 
   } catch (error) {
     if (error instanceof z.ZodError) {
-      console.error('🔴 Server: Validation error:', error.errors)
+      console.error('🔴 Server: Validation error:', error.issues)
       return {
         success: false,
         error: 'Validation failed',
-        errors: error.errors
+        errors: error.issues
       }
     }
 
@@ -314,11 +316,11 @@ export async function updateOrderStatus(input: z.infer<typeof orderStatusSchema>
       .from('store_admins')
       .select('permissions')
       .eq('user_id', user.id)
-      .eq('tenant_id', order.tenant_id)
+      .eq('tenant_id', order.tenant_id ?? '')
       .eq('is_active', true)
       .single()
 
-    const isStoreAdmin = storeAdmin && storeAdmin.permissions?.orders === true
+    const isStoreAdmin = storeAdmin && (storeAdmin.permissions as Record<string, unknown>)?.orders === true
     const isOrderOwner = order.user_id === user.id
 
     // Authorization logic:
@@ -360,7 +362,7 @@ export async function updateOrderStatus(input: z.infer<typeof orderStatusSchema>
       return {
         success: false,
         error: 'Validation failed',
-        errors: error.errors
+        errors: error.issues
       }
     }
 
@@ -373,7 +375,7 @@ export async function cancelOrder(orderId: string) {
 }
 
 export async function getOrder(orderId: string) {
-  const supabase = createServerActionClient()
+  const supabase = await createServerActionClient()
 
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) {
@@ -417,7 +419,7 @@ export async function getOrder(orderId: string) {
 }
 
 export async function getUserOrders(tenantSlug?: string) {
-  const supabase = createServerActionClient()
+  const supabase = await createServerActionClient()
 
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) {

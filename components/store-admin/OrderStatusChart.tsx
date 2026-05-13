@@ -61,7 +61,7 @@ export default function OrderStatusChart({ data, locale = 'ar' }: OrderStatusCha
             cx="50%"
             cy="50%"
             labelLine={false}
-            label={({ percentage }) => `${percentage.toFixed(0)}%`}
+            label={(props: any) => `${((props.percent ?? 0) * 100).toFixed(0)}%`}
             outerRadius={100}
             fill="#8884d8"
             dataKey="value"
@@ -71,7 +71,7 @@ export default function OrderStatusChart({ data, locale = 'ar' }: OrderStatusCha
             ))}
           </Pie>
           <Tooltip
-            formatter={(value: number) => [`${value} ${locale === 'ar' ? 'طلب' : 'orders'}`, '']}
+            formatter={((value: number) => [`${value} ${locale === 'ar' ? 'طلب' : 'orders'}`, '']) as any}
           />
           <Legend
             verticalAlign="bottom"

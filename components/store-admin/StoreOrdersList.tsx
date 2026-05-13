@@ -136,7 +136,7 @@ export function StoreOrdersList({ orders, tenant, locale = 'ar', statusFilter, c
                     <h3 className="text-lg font-semibold text-gray-900">#{order.order_number}</h3>
                     <OrderStatusSelector
                       orderId={order.id}
-                      currentStatus={order.status}
+                      currentStatus={order.status ?? 'pending'}
                       tenantSlug={tenant.slug}
                       locale={locale}
                       canEdit={canEditOrders}
@@ -145,7 +145,7 @@ export function StoreOrdersList({ orders, tenant, locale = 'ar', statusFilter, c
                   <p className="text-gray-600">{order.customer_name}</p>
                   <p className="text-sm text-gray-500">{order.customer_phone}</p>
                   <p className="text-xs text-gray-400">
-                    {new Date(order.created_at).toLocaleDateString(locale === 'ar' ? 'ar-DZ' : 'fr-FR', {
+                    {new Date(order.created_at ?? '').toLocaleDateString(locale === 'ar' ? 'ar-DZ' : 'fr-FR', {
                       year: 'numeric',
                       month: 'long',
                       day: 'numeric',

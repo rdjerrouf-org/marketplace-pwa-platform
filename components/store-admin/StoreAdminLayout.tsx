@@ -110,7 +110,7 @@ export function StoreAdminLayout({ children, tenant, locale = 'ar' }: StoreAdmin
               <div className={`flex items-center gap-2 ${isRTL ? 'flex-row-reverse' : ''}`}>
                 <div
                   className="w-8 h-8 rounded flex items-center justify-center"
-                  style={{ backgroundColor: tenant.primary_color }}
+                  style={{ backgroundColor: tenant.primary_color ?? undefined }}
                 >
                   <Store className="w-4 h-4 text-white" />
                 </div>
@@ -179,7 +179,7 @@ export function StoreAdminLayout({ children, tenant, locale = 'ar' }: StoreAdmin
                           : 'text-gray-700 hover:bg-gray-100'
                       }`}
                       style={{
-                        backgroundColor: item.current ? tenant.primary_color : undefined
+                        backgroundColor: item.current ? (tenant.primary_color ?? undefined) : undefined
                       }}
                     >
                       <Icon className="w-5 h-5" />

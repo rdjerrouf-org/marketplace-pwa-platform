@@ -132,10 +132,10 @@ export async function getChargilySettings(tenantId: string) {
       success: true,
       data: {
         enabled: data.chargily_enabled || false,
-        mode: data.chargily_mode || 'test',
+        mode: (data.chargily_mode === 'live' ? 'live' : 'test') as 'test' | 'live',
         accountEmail: data.chargily_account_email || '',
-        configuredAt: data.chargily_configured_at,
-        lastTestAt: data.chargily_last_test_at,
+        configuredAt: data.chargily_configured_at ?? undefined,
+        lastTestAt: data.chargily_last_test_at ?? undefined,
         onlinePaymentsEnabled: data.online_payments_enabled || false,
       },
     }
@@ -200,15 +200,18 @@ export async function createCheckoutSession(orderId: string) {
       return { success: false, error: 'Order not found' }
     }
 
-    // Check if Chargily is enabled for this tenant
-    if (!order.tenant.chargily_enabled || !order.tenant.chargily_api_secret_key_encrypted) {
+    // Check if Chargily is enabled for this tenant (tenant join may return null)
+    if (!order.tenant || !order.tenant.chargily_enabled || !order.tenant.chargily_api_secret_key_encrypted) {
       return { success: false, error: 'Online payments not configured for this store' }
     }
+
+    // Resolve chargily_mode — cast string | null to the expected union (default to 'test')
+    const chargilyMode = (order.tenant.chargily_mode as 'test' | 'live' | undefined) ?? 'test'
 
     // Create Chargily client
     const chargilyClient = createChargilyClient(
       order.tenant.chargily_api_secret_key_encrypted,
-      order.tenant.chargily_mode
+      chargilyMode
     )
 
     // CRITICAL: Convert order total to cents (multiply by 100)
@@ -225,16 +228,16 @@ export async function createCheckoutSession(orderId: string) {
       locale: 'ar', // Arabic by default
       metadata: {
         order_id: orderId,
-        tenant_id: order.tenant_id,
+        tenant_id: order.tenant_id ?? '',
         order_number: order.order_number,
       },
     }
-    
+
     console.log('🔵 Chargily: Creating checkout with data:', JSON.stringify(checkoutData, null, 2))
-    console.log('🔵 Chargily: Mode:', order.tenant.chargily_mode)
+    console.log('🔵 Chargily: Mode:', chargilyMode)
     console.log('🔵 Chargily: Order total:', order.total, '→ Amount in cents:', amountInCents)
     
-    const checkout = await chargilyClient.createCheckout(checkoutData)
+    const checkout = await chargilyClient.createCheckout(checkoutData as any)
 
     // Save payment transaction
     const { error: transactionError } = await supabase

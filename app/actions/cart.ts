@@ -35,7 +35,7 @@ export async function addToCart(input: z.infer<typeof cartItemSchema>) {
       return { success: false, error: 'Product is not available' }
     }
 
-    if (product.stock_quantity < validated.quantity) {
+    if ((product.stock_quantity ?? 0) < validated.quantity) {
       return { success: false, error: 'Insufficient stock' }
     }
 
@@ -52,7 +52,7 @@ export async function addToCart(input: z.infer<typeof cartItemSchema>) {
       // Update existing cart item
       const newQuantity = existingItem.quantity + validated.quantity
 
-      if (newQuantity > product.stock_quantity) {
+      if (newQuantity > (product.stock_quantity ?? 0)) {
         return { success: false, error: 'Insufficient stock for requested quantity' }
       }
 

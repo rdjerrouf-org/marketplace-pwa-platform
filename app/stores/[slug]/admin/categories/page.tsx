@@ -132,7 +132,7 @@ export default async function StoreCategoriesPage({ params, searchParams }: Stor
    * SECURITY LAYER 4: Permission Check
    * Note: Using products permission for now since categories are part of product management
    */
-  if (!storeAdmin.permissions?.products) {
+  if (!(storeAdmin.permissions as Record<string, boolean>)?.products) {
     redirect(`/stores/${resolvedParams.slug}/admin?locale=${locale}`)
   }
 
@@ -317,7 +317,7 @@ export default async function StoreCategoriesPage({ params, searchParams }: Stor
         <div id="create-category-form" className="bg-white rounded-lg shadow p-6">
           <h2 className="text-2xl font-bold text-gray-900 mb-6">{t.createNew}</h2>
 
-          <form action={createCategory} className="space-y-6">
+          <form action={createCategory as unknown as (fd: FormData) => Promise<void>} className="space-y-6">
             {/* Hidden fields for tenant and redirect */}
             <input type="hidden" name="tenant_id" value={tenant.id} />
             <input type="hidden" name="store_slug" value={resolvedParams.slug} />

@@ -98,7 +98,7 @@ export async function getOrderNotes(
 
     if (error) throw error
 
-    return { data: notes as OrderNote[], error: null }
+    return { data: notes as unknown as OrderNote[], error: null }
   } catch (err) {
     console.error('Error fetching order notes:', err)
     return {
@@ -134,7 +134,7 @@ export async function addOrderNote(
       .eq('is_active', true)
       .single()
 
-    if (!admin || !admin.permissions?.orders) {
+    if (!admin || !(admin.permissions as Record<string, unknown>)?.orders) {
       return { data: null, error: 'Not authorized' }
     }
 
@@ -163,7 +163,7 @@ export async function addOrderNote(
     revalidatePath(`/stores/[slug]/admin/orders`)
     revalidatePath(`/stores/[slug]/admin/orders/${orderId}`)
 
-    return { data: note as OrderNote, error: null }
+    return { data: note as unknown as OrderNote, error: null }
   } catch (err) {
     console.error('Error adding order note:', err)
     return {
@@ -213,7 +213,7 @@ export async function updateOrderNote(
     // Revalidate order pages
     revalidatePath(`/stores/[slug]/admin/orders`)
 
-    return { data: note as OrderNote, error: null }
+    return { data: note as unknown as OrderNote, error: null }
   } catch (err) {
     console.error('Error updating order note:', err)
     return {
@@ -319,7 +319,7 @@ export async function createRefund(
       .eq('is_active', true)
       .single()
 
-    if (!admin || !admin.permissions?.orders) {
+    if (!admin || !(admin.permissions as Record<string, unknown>)?.orders) {
       return { data: null, error: 'Not authorized' }
     }
 
@@ -403,7 +403,7 @@ export async function updateRefundStatus(
       .eq('is_active', true)
       .single()
 
-    if (!admin || !(admin.permissions?.orders || admin.permissions?.settings)) {
+    if (!admin || !((admin.permissions as Record<string, unknown>)?.orders || (admin.permissions as Record<string, unknown>)?.settings)) {
       return { data: null, error: 'Not authorized' }
     }
 

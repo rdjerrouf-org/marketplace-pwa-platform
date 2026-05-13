@@ -1,35 +1,22 @@
-// Database types matching your Supabase schema
-export interface Tenant {
-  id: string
-  slug: string
-  name: string
-  name_ar?: string
-  name_fr?: string
-  logo_url?: string
-  primary_color: string
-  contact_phone?: string
-  contact_email?: string
-  address?: string
-  delivery_fee: number
-  minimum_order: number
-  currency: string
-  is_active: boolean
-  created_at: string
-  updated_at: string
-}
+export type { Database } from './database.types'
+import type { Database } from './database.types'
 
-export interface Category {
-  id: string
-  tenant_id: string
-  name: string
-  name_ar?: string
-  name_fr?: string
-  slug: string
-  description?: string
-  image_url?: string
-  display_order: number
-  is_active: boolean
-  created_at: string
+// DB row aliases — always in sync with migrations
+export type Tenant = Database['public']['Tables']['tenants']['Row']
+export type Category = Database['public']['Tables']['categories']['Row']
+
+// Typed shape for the JSONB permissions column on store_admins
+export interface StoreAdminPermissions {
+  products?: boolean
+  orders?: boolean
+  customers?: boolean
+  settings?: boolean
+  analytics?: boolean
+  delivery?: boolean
+  staff?: boolean
+  promotions?: boolean
+  inventory?: boolean
+  reports?: boolean
 }
 
 export interface Product {

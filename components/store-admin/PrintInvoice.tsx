@@ -106,11 +106,11 @@ export function PrintInvoice({ order, tenant, locale, onClose }: PrintInvoicePro
                 <div className={`flex items-center gap-3 mb-2 ${isRTL ? 'flex-row-reverse' : ''}`}>
                   <div
                     className="w-12 h-12 rounded flex items-center justify-center"
-                    style={{ backgroundColor: tenant.primary_color }}
+                    style={{ backgroundColor: tenant.primary_color ?? '#16a34a' }}
                   >
                     <Store className="w-6 h-6 text-white" />
                   </div>
-                  <h1 className="text-2xl font-bold" style={{ color: tenant.primary_color }}>
+                  <h1 className="text-2xl font-bold" style={{ color: tenant.primary_color ?? '#16a34a' }}>
                     {locale === 'ar' ? (tenant.name_ar || tenant.name) : (tenant.name_fr || tenant.name)}
                   </h1>
                 </div>
@@ -120,21 +120,21 @@ export function PrintInvoice({ order, tenant, locale, onClose }: PrintInvoicePro
                     {tenant.address}
                   </p>
                 )}
-                {tenant.phone && (
+                {tenant.contact_phone && (
                   <p className="text-sm text-gray-600 flex items-center gap-2" dir="ltr">
                     <Phone className="w-4 h-4" />
-                    {tenant.phone}
+                    {tenant.contact_phone}
                   </p>
                 )}
-                {tenant.email && (
+                {tenant.contact_email && (
                   <p className="text-sm text-gray-600 flex items-center gap-2" dir="ltr">
                     <Mail className="w-4 h-4" />
-                    {tenant.email}
+                    {tenant.contact_email}
                   </p>
                 )}
               </div>
               <div className="text-right">
-                <h2 className="text-3xl font-bold mb-2" style={{ color: tenant.primary_color }}>
+                <h2 className="text-3xl font-bold mb-2" style={{ color: tenant.primary_color ?? '#16a34a' }}>
                   {labels.invoice}
                 </h2>
                 <p className="text-sm text-gray-600">{order.order_number}</p>
@@ -230,7 +230,7 @@ export function PrintInvoice({ order, tenant, locale, onClose }: PrintInvoicePro
 
             {/* Footer */}
             <div className="mt-12 pt-8 border-t text-center">
-              <p className="text-2xl font-bold mb-2" style={{ color: tenant.primary_color }}>
+              <p className="text-2xl font-bold mb-2" style={{ color: tenant.primary_color ?? '#16a34a' }}>
                 {labels.thankYou}
               </p>
               <p className="text-sm text-gray-600">{labels.footer}</p>

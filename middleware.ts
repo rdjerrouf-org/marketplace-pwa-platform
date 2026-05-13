@@ -75,7 +75,7 @@ export async function middleware(request: NextRequest) {
     }
 
     // Set store admin permissions in headers for use in components
-    response.headers.set('x-store-admin-role', storeAdmin.role)
+    response.headers.set('x-store-admin-role', storeAdmin.role ?? '')
     response.headers.set('x-store-admin-permissions', JSON.stringify(storeAdmin.permissions))
   }
 

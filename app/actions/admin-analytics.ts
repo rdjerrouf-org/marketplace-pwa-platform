@@ -34,11 +34,11 @@ export interface StorePerformance {
   tenant_id: string
   store_name: string
   store_slug: string
-  total_revenue: number             // Store revenue (DZD)
-  order_count: number               // Number of orders
-  product_count: number             // Number of products
-  average_order_value: number       // Average order value (DZD)
-  is_active: boolean
+  total_revenue: number
+  order_count: number
+  product_count: number
+  average_order_value: number
+  is_active: boolean | null
 }
 
 /**
@@ -92,7 +92,7 @@ export async function getPlatformStats(
     // Get total revenue and order count
     const { data: orders, error: ordersError } = await supabase
       .from('orders')
-      .select('total_amount, status')
+      .select('total, status')
       .gte('created_at', dateFilter)
 
     if (ordersError) throw ordersError
@@ -101,7 +101,7 @@ export async function getPlatformStats(
       o.status === 'delivered' || o.status === 'completed'
     ) || []
 
-    const totalRevenue = completedOrders.reduce((sum, order) => sum + (order.total_amount || 0), 0)
+    const totalRevenue = completedOrders.reduce((sum, order) => sum + (order.total || 0), 0)
     const totalOrders = completedOrders.length
 
     // Get store counts
@@ -189,7 +189,7 @@ export async function getStorePerformance(
     // Get orders grouped by tenant
     const { data: orders, error: ordersError } = await supabase
       .from('orders')
-      .select('tenant_id, total_amount, status')
+      .select('tenant_id, total, status')
       .gte('created_at', dateFilter)
 
     if (ordersError) throw ordersError
@@ -209,7 +209,7 @@ export async function getStorePerformance(
         (o.status === 'delivered' || o.status === 'completed')
       ) || []
 
-      const totalRevenue = storeOrders.reduce((sum, order) => sum + (order.total_amount || 0), 0)
+      const totalRevenue = storeOrders.reduce((sum, order) => sum + (order.total || 0), 0)
       const orderCount = storeOrders.length
       const productCount = products?.filter(p => p.tenant_id === tenant.id).length || 0
       const averageOrderValue = orderCount > 0 ? Math.round(totalRevenue / orderCount) : 0
@@ -265,7 +265,7 @@ export async function getTopProducts(
         product_id,
         product_name,
         quantity,
-        price,
+        unit_price,
         orders!inner(
           created_at,
           status,
@@ -282,13 +282,16 @@ export async function getTopProducts(
     const productMap: { [key: string]: ProductRanking } = {}
 
     orderItems?.forEach(item => {
-      const productKey = item.product_id
+      // product_id may be null; skip items without a product id
+      const productKey = item.product_id ?? ''
+      if (!productKey) return
+
       const storeName = item.orders?.tenants?.name || 'Unknown Store'
       const storeSlug = item.orders?.tenants?.slug || ''
 
       if (!productMap[productKey]) {
         productMap[productKey] = {
-          product_id: item.product_id,
+          product_id: productKey,
           product_name: item.product_name,
           store_name: storeName,
           store_slug: storeSlug,
@@ -299,7 +302,7 @@ export async function getTopProducts(
       }
 
       productMap[productKey].total_quantity_sold += item.quantity
-      productMap[productKey].total_revenue += item.price * item.quantity
+      productMap[productKey].total_revenue += item.unit_price * item.quantity
       productMap[productKey].order_count += 1
     })
 
@@ -336,7 +339,7 @@ export async function getRevenueTrend(
     // Get all completed orders in period
     const { data: orders, error: ordersError } = await supabase
       .from('orders')
-      .select('created_at, total_amount, status')
+      .select('created_at, total, status')
       .gte('created_at', dateFilter)
       .in('status', ['delivered', 'completed'])
       .order('created_at', { ascending: true })
@@ -347,13 +350,15 @@ export async function getRevenueTrend(
     const dailyMap: { [key: string]: { revenue: number; count: number } } = {}
 
     orders?.forEach(order => {
+      // created_at can be null; skip orders without a date
+      if (!order.created_at) return
       const date = new Date(order.created_at).toISOString().split('T')[0]
 
       if (!dailyMap[date]) {
         dailyMap[date] = { revenue: 0, count: 0 }
       }
 
-      dailyMap[date].revenue += order.total_amount || 0
+      dailyMap[date].revenue += order.total || 0
       dailyMap[date].count += 1
     })
 

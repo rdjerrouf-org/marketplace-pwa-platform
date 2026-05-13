@@ -2,7 +2,6 @@ import { createServerClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { revalidatePath } from 'next/cache'
 import { AdminLayout } from '@/components/admin/AdminLayout'
-import { StoreAdminAssignment } from '@/components/admin/StoreAdminAssignment'
 
 async function assignStoreAdmin(formData: FormData) {
   'use server'
@@ -108,8 +107,8 @@ export default async function StoreAdminsPage() {
     ...admin,
     profiles: {
       id: admin.user_id,
-      email: userEmailMap.get(admin.user_id)?.email || '',
-      full_name: userEmailMap.get(admin.user_id)?.name || '',
+      email: userEmailMap.get(admin.user_id ?? '')?.email || '',
+      full_name: userEmailMap.get(admin.user_id ?? '')?.name || '',
     }
   })) || []
 
@@ -128,7 +127,7 @@ export default async function StoreAdminsPage() {
         <div className="bg-white rounded-lg shadow p-6 mb-8">
           <h2 className="text-xl font-semibold text-gray-900 mb-4">Assign Store Admin</h2>
 
-          <form action={assignStoreAdmin} className="space-y-4">
+          <form action={assignStoreAdmin as unknown as (fd: FormData) => Promise<void>} className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -303,7 +302,7 @@ export default async function StoreAdminsPage() {
                       </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                      <form action={removeStoreAdmin} className="inline">
+                      <form action={removeStoreAdmin as unknown as (fd: FormData) => Promise<void>} className="inline">
                         <input type="hidden" name="admin_id" value={admin.id} />
                         <button
                           type="submit"

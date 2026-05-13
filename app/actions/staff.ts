@@ -15,19 +15,13 @@ import { createServerActionClient } from '@/lib/supabase/server'
  * Represents a staff member with their profile info, role, and permissions.
  */
 export interface StaffMember {
-  id: string                          // store_admins.id
-  user_id: string                     // User ID from auth.users
-  tenant_id: string                   // Store tenant ID
-  role: 'owner' | 'admin' | 'manager' // Staff role
-  is_active: boolean                  // Active status
-  created_at: string                  // Date added
-  permissions: {
-    products: boolean                 // Can manage products
-    orders: boolean                   // Can manage orders
-    customers: boolean                // Can view/manage customers
-    settings: boolean                 // Can change store settings
-  }
-  // Profile information (from profiles table)
+  id: string
+  user_id: string | null
+  tenant_id: string | null
+  role: 'owner' | 'admin' | 'manager' | string
+  is_active: boolean | null
+  created_at: string | null
+  permissions: Record<string, boolean> | null
   profile: {
     email: string
     full_name: string | null
@@ -115,25 +109,35 @@ export async function getStaffMembers(
     if (staffError) throw staffError
 
     // Transform data to match StaffMember interface
-    const transformedData: StaffMember[] = staffMembers?.map((member) => ({
-      id: member.id,
-      user_id: member.user_id,
-      tenant_id: member.tenant_id,
-      role: member.role as 'owner' | 'admin' | 'manager',
-      is_active: member.is_active,
-      created_at: member.created_at,
-      permissions: member.permissions || {
-        products: false,
-        orders: false,
-        customers: false,
-        settings: false
-      },
-      profile: {
-        email: (member.profiles as { email: string }).email,
-        full_name: (member.profiles as { full_name: string | null }).full_name,
-        phone: (member.profiles as { phone: string | null }).phone
+    // profiles relation may fail if FK is not named 'profiles'; cast via unknown
+    const transformedData: StaffMember[] = (staffMembers || []).map((member) => {
+      const profiles = member.profiles as unknown as {
+        email?: string
+        full_name?: string | null
+        phone?: string | null
+      } | null
+
+      return {
+        id: member.id,
+        user_id: member.user_id,
+        tenant_id: member.tenant_id,
+        role: member.role as 'owner' | 'admin' | 'manager',
+        is_active: member.is_active,
+        created_at: member.created_at,
+        // permissions is Json in DB; cast to Record<string, boolean>
+        permissions: (member.permissions as Record<string, boolean> | null) || {
+          products: false,
+          orders: false,
+          customers: false,
+          settings: false
+        },
+        profile: {
+          email: profiles?.email ?? '',
+          full_name: profiles?.full_name ?? null,
+          phone: profiles?.phone ?? null
+        }
       }
-    })) || []
+    })
 
     return { data: transformedData, error: null }
   } catch (error) {
@@ -209,7 +213,7 @@ export async function addStaffMember(
     }
 
     // Validate role (cannot add owners)
-    if (input.role === 'owner') {
+    if ((input.role as string) === 'owner') {
       return { data: null, error: 'Cannot add owners via this system' }
     }
 
@@ -296,7 +300,7 @@ export async function updateStaffMember(
     }
 
     // Cannot change role to owner
-    if (input.role === 'owner') {
+    if ((input.role as string) === 'owner') {
       return { data: null, error: 'Cannot promote staff to owner role' }
     }
 

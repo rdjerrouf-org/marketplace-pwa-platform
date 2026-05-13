@@ -37,7 +37,7 @@ export default async function ProductDetailPage({ params, searchParams }: Produc
   const product = dbProductsToFrontend([dbProduct])[0]
 
   // Get related products from the same category
-  let relatedProducts = []
+  let relatedProducts: ReturnType<typeof dbProductsToFrontend> = []
   if (dbProduct.category_id) {
     const dbRelatedProducts = await getProductsByCategory(tenant.id, dbProduct.category_id)
     // Filter out current product and limit to 4

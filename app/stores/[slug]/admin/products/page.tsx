@@ -83,7 +83,7 @@ export default async function StoreProductsPage({ params, searchParams }: StoreP
   return (
     <StoreAdminLayout tenant={tenant} locale={locale}>
       <StoreProductsList
-        products={products || []}
+        products={(products || []) as any}
         categories={categories || []}
         tenant={tenant}
         locale={locale}

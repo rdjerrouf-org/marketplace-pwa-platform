@@ -152,7 +152,7 @@ export default function NotificationsPage({ params, searchParams }: Notification
 
     setSaving(true)
     try {
-      const { error } = await updateNotificationPreferences(tenantId, preferences)
+      const { error } = await updateNotificationPreferences(tenantId, preferences as Parameters<typeof updateNotificationPreferences>[1])
       if (error) throw new Error(error)
 
       setTestResult({ success: true, message: labels.saved })

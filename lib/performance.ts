@@ -52,10 +52,11 @@ export class PerformanceMonitor {
         const entries = list.getEntries()
 
         entries.forEach((entry) => {
-          console.log('FID:', entry.processingStart - entry.startTime)
+          const e = entry as PerformanceEventTiming
+          console.log('FID:', e.processingStart - e.startTime)
 
           // Send to analytics if needed
-          this.reportMetric('FID', entry.processingStart - entry.startTime)
+          this.reportMetric('FID', e.processingStart - e.startTime)
         })
       })
 
@@ -100,10 +101,11 @@ export class PerformanceMonitor {
         const entries = list.getEntries()
 
         entries.forEach((entry) => {
-          console.log('TTFB:', entry.responseStart - entry.requestStart)
+          const e = entry as PerformanceNavigationTiming
+          console.log('TTFB:', e.responseStart - e.requestStart)
 
           // Send to analytics if needed
-          this.reportMetric('TTFB', entry.responseStart - entry.requestStart)
+          this.reportMetric('TTFB', e.responseStart - e.requestStart)
         })
       })
 
@@ -248,7 +250,7 @@ export class PerformanceMonitor {
     if (!this.isClient) return
 
     // Preload critical fonts
-    const criticalFonts = [
+    const criticalFonts: string[] = [
       // Add critical fonts when needed
     ]
 

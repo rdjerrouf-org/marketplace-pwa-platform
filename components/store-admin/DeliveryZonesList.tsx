@@ -268,7 +268,7 @@ export function DeliveryZonesList({
           zone={selectedZone}
           tenantSlug={tenant.slug}
           tenantId={tenant.id}
-          currency={tenant.currency}
+          currency={tenant.currency ?? 'DZD'}
           locale={locale}
           onClose={() => {
             setShowModal(false)

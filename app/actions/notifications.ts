@@ -200,7 +200,7 @@ export async function updateNotificationPreferences(
       .eq('is_active', true)
       .single()
 
-    if (!admin || !(admin.permissions?.settings || admin.role === 'owner')) {
+    if (!admin || !((admin.permissions as Record<string, unknown>)?.settings || admin.role === 'owner')) {
       return { data: null, error: 'Not authorized - requires settings permission' }
     }
 
@@ -304,7 +304,7 @@ export async function sendTestNotification(
       .eq('is_active', true)
       .single()
 
-    if (!admin || !(admin.permissions?.settings || admin.role === 'owner')) {
+    if (!admin || !((admin.permissions as Record<string, unknown>)?.settings || admin.role === 'owner')) {
       return { success: false, error: 'Not authorized' }
     }
 
@@ -335,7 +335,7 @@ export async function sendTestNotification(
         tenant_id: tenantId,
         notification_type: 'test',
         channel,
-        recipient: channel === 'email' ? prefs.email_address : prefs.sms_phone,
+        recipient: (channel === 'email' ? prefs.email_address : prefs.sms_phone) ?? '',
         subject: 'Test Notification',
         message: 'This is a test notification from your store notification system.',
         status: 'sent',

@@ -20,7 +20,7 @@ type ProductInput = z.infer<typeof productSchema>
 export async function createProduct(input: ProductInput) {
   try {
     const validated = productSchema.parse(input)
-    const supabase = createServerActionClient()
+    const supabase = await createServerActionClient()
 
     // Check authentication and permissions
     const { data: { user } } = await supabase.auth.getUser()
@@ -30,19 +30,22 @@ export async function createProduct(input: ProductInput) {
 
     const { data: profile } = await supabase
       .from('profiles')
-      .select('role, tenant_id')
+      .select('is_admin, is_global_admin, tenant_id')
       .eq('id', user.id)
       .single()
 
-    if (!profile || !['admin', 'super_admin'].includes(profile.role)) {
+    if (!profile || !profile.is_admin) {
       return { success: false, error: 'Insufficient permissions' }
     }
 
-    // Insert product (RLS will ensure tenant isolation)
+    // Insert product — map 'stock' field from schema to 'stock_quantity' in DB
+    const { stock, ...restValidated } = validated
     const { data, error } = await supabase
       .from('products')
       .insert({
-        ...validated,
+        ...restValidated,
+        stock_quantity: stock,
+        name: validated.name_ar, // fallback name to satisfy NOT NULL constraint
         sku: `PRD-${Date.now()}`,
         tenant_id: profile.tenant_id,
       })
@@ -64,7 +67,7 @@ export async function createProduct(input: ProductInput) {
       return {
         success: false,
         error: 'Validation failed',
-        errors: error.errors
+        errors: error.issues
       }
     }
 
@@ -81,7 +84,7 @@ export async function updateProduct(
     const partialSchema = productSchema.partial()
     const validated = partialSchema.parse(updates)
 
-    const supabase = createServerActionClient()
+    const supabase = await createServerActionClient()
 
     // Check permissions
     const { data: { user } } = await supabase.auth.getUser()
@@ -91,11 +94,11 @@ export async function updateProduct(
 
     const { data: profile } = await supabase
       .from('profiles')
-      .select('role')
+      .select('is_admin, is_global_admin')
       .eq('id', user.id)
       .single()
 
-    if (!profile || !['admin', 'super_admin'].includes(profile.role)) {
+    if (!profile || !profile.is_admin) {
       return { success: false, error: 'Insufficient permissions' }
     }
 
@@ -120,7 +123,7 @@ export async function updateProduct(
       return {
         success: false,
         error: 'Validation failed',
-        errors: error.errors
+        errors: error.issues
       }
     }
 
@@ -130,7 +133,7 @@ export async function updateProduct(
 
 export async function deleteProduct(productId: string) {
   try {
-    const supabase = createServerActionClient()
+    const supabase = await createServerActionClient()
 
     // Check permissions
     const { data: { user } } = await supabase.auth.getUser()
@@ -140,11 +143,11 @@ export async function deleteProduct(productId: string) {
 
     const { data: profile } = await supabase
       .from('profiles')
-      .select('role')
+      .select('is_global_admin')
       .eq('id', user.id)
       .single()
 
-    if (!profile || profile.role !== 'super_admin') {
+    if (!profile || !profile.is_global_admin) {
       return { success: false, error: 'Insufficient permissions' }
     }
 

@@ -74,7 +74,7 @@ export default async function StoreOrdersPage({ params, searchParams }: StoreOrd
   const { data: orders } = await ordersQuery
 
   // Check if store admin has orders permission
-  const canEditOrders = storeAdmin.permissions?.orders === true
+  const canEditOrders = (storeAdmin.permissions as Record<string, boolean>)?.orders === true
 
   return (
     <StoreAdminLayout tenant={tenant} locale={locale}>

@@ -141,7 +141,7 @@ export default async function EditCategoryPage({ params, searchParams }: EditCat
   /**
    * SECURITY LAYER 4: Permission Check
    */
-  if (!storeAdmin.permissions?.products) {
+  if (!(storeAdmin.permissions as Record<string, boolean>)?.products) {
     redirect(`/stores/${resolvedParams.slug}/admin?locale=${locale}`)
   }
 
@@ -201,7 +201,7 @@ export default async function EditCategoryPage({ params, searchParams }: EditCat
 
         <div className="bg-white rounded-lg shadow p-6">
           <CategoryForm
-            category={category}
+            category={category as any}
             tenants={[{ id: tenant.id, name: tenant.name, slug: tenant.slug }]}
             onUpdate={wrappedUpdateCategory}
             onDelete={wrappedDeleteCategory}

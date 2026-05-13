@@ -146,16 +146,9 @@ export default async function StorePage({ params, searchParams }: StorePageProps
                     </span>
                   </div>
 
-                  {tenant.average_rating && (
-                    <div className="px-4 py-2 bg-amber-400 text-white rounded-full flex items-center gap-2 text-sm font-medium">
-                      <Star className="w-4 h-4 fill-white stroke-amber-500" />
-                      <span>{tenant.average_rating.toFixed(1)}</span>
-                    </div>
-                  )}
-
                   <div className="px-4 py-2 bg-white/20 backdrop-blur-sm text-white rounded-full flex items-center gap-2 text-sm font-medium">
                     <Truck className="w-4 h-4" />
-                    <span>{tenant.delivery_fee / 100} DZD</span>
+                    <span>{(tenant.delivery_fee ?? 0) / 100} DZD</span>
                   </div>
                 </div>
 
@@ -171,7 +164,7 @@ export default async function StorePage({ params, searchParams }: StorePageProps
                   <div className="bg-white/15 backdrop-blur-sm rounded-xl p-4 hover:bg-white/20 transition-colors">
                     <CircleDollarSign className="w-5 h-5 mb-2 opacity-90" />
                     <p className="text-sm opacity-90 font-medium">
-                      {locale === 'ar' ? 'حد أدنى' : 'Min'}: {tenant.minimum_order / 100} DZD
+                      {locale === 'ar' ? 'حد أدنى' : 'Min'}: {(tenant.minimum_order ?? 0) / 100} DZD
                     </p>
                   </div>
                 </div>
@@ -387,7 +380,7 @@ export default async function StorePage({ params, searchParams }: StorePageProps
                   <h4 className="text-lg font-semibold text-gray-800 mb-2">
                     {locale === 'ar' ? 'رسوم التوصيل' : 'Frais de livraison'}
                   </h4>
-                  <p className="text-gray-700">{tenant.delivery_fee / 100} {tenant.currency}</p>
+                  <p className="text-gray-700">{(tenant.delivery_fee ?? 0) / 100} {tenant.currency ?? 'DZD'}</p>
                 </div>
 
                 <div className="bg-white rounded-xl p-6 shadow-md hover:shadow-xl transition-shadow duration-300">
@@ -397,7 +390,7 @@ export default async function StorePage({ params, searchParams }: StorePageProps
                   <h4 className="text-lg font-semibold text-gray-800 mb-2">
                     {locale === 'ar' ? 'الحد الأدنى للطلب' : 'Commande minimale'}
                   </h4>
-                  <p className="text-gray-700">{tenant.minimum_order / 100} {tenant.currency}</p>
+                  <p className="text-gray-700">{(tenant.minimum_order ?? 0) / 100} {tenant.currency ?? 'DZD'}</p>
                 </div>
               </div>
             </div>

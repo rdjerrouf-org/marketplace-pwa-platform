@@ -75,12 +75,12 @@ export default function SalesChart({ data, locale = 'ar' }: SalesChartProps) {
               borderRadius: '8px',
               padding: '12px'
             }}
-            formatter={(value: number, name: string) => {
+            formatter={((value: number, name: string) => {
               if (name === 'revenue') {
                 return [formatCurrency(value), revenueLabel]
               }
               return [value, ordersLabel]
-            }}
+            }) as any}
           />
           <Legend
             wrapperStyle={{ paddingTop: '20px' }}

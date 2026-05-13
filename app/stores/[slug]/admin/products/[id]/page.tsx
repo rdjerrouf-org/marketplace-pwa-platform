@@ -126,7 +126,7 @@ export default async function ViewProductPage({ params, searchParams }: ViewProd
     ? (locale === 'ar' ? (product.categories.name_ar || product.categories.name) : (product.categories.name_fr || product.categories.name))
     : (locale === 'ar' ? 'غير مصنف' : 'Non catégorisé')
 
-  const canEdit = storeAdmin.permissions?.products === true
+  const canEdit = (storeAdmin.permissions as Record<string, boolean>)?.products === true
 
   return (
     <StoreAdminLayout tenant={tenant} locale={locale}>
@@ -314,14 +314,14 @@ export default async function ViewProductPage({ params, searchParams }: ViewProd
                 <div>
                   <p className="text-sm text-gray-600">{locale === 'ar' ? 'تاريخ الإنشاء' : 'Date de création'}</p>
                   <p className="text-lg font-medium">
-                    {new Date(product.created_at).toLocaleDateString(locale === 'ar' ? 'ar-DZ' : 'fr-FR')}
+                    {new Date(product.created_at ?? '').toLocaleDateString(locale === 'ar' ? 'ar-DZ' : 'fr-FR')}
                   </p>
                 </div>
 
                 <div>
                   <p className="text-sm text-gray-600">{locale === 'ar' ? 'آخر تحديث' : 'Dernière mise à jour'}</p>
                   <p className="text-lg font-medium">
-                    {new Date(product.updated_at).toLocaleDateString(locale === 'ar' ? 'ar-DZ' : 'fr-FR')}
+                    {new Date(product.updated_at ?? '').toLocaleDateString(locale === 'ar' ? 'ar-DZ' : 'fr-FR')}
                   </p>
                 </div>
               </div>

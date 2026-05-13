@@ -52,7 +52,7 @@ export async function createDeliveryZone(input: z.infer<typeof deliveryZoneSchem
       .eq('is_active', true)
       .single()
 
-    if (!storeAdmin || !storeAdmin.permissions?.settings) {
+    if (!storeAdmin || !(storeAdmin.permissions as Record<string, unknown>)?.settings) {
       return { success: false, error: 'Not authorized to manage delivery zones' }
     }
 
@@ -130,7 +130,7 @@ export async function updateDeliveryZone(input: z.infer<typeof updateDeliveryZon
       .eq('is_active', true)
       .single()
 
-    if (!storeAdmin || !storeAdmin.permissions?.settings) {
+    if (!storeAdmin || !(storeAdmin.permissions as Record<string, unknown>)?.settings) {
       return { success: false, error: 'Not authorized to manage delivery zones' }
     }
 
@@ -206,7 +206,7 @@ export async function deleteDeliveryZone(input: z.infer<typeof deleteDeliveryZon
       .eq('is_active', true)
       .single()
 
-    if (!storeAdmin || !storeAdmin.permissions?.settings) {
+    if (!storeAdmin || !(storeAdmin.permissions as Record<string, unknown>)?.settings) {
       return { success: false, error: 'Not authorized to manage delivery zones' }
     }
 

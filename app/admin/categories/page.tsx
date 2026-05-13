@@ -217,7 +217,7 @@ export default async function AdminCategoriesPage() {
         <div id="create-category-form" className="bg-white rounded-lg shadow p-6">
           <h2 className="text-2xl font-bold text-gray-900 mb-6">Create New Category</h2>
 
-          <form action={createCategory} className="space-y-6">
+          <form action={createCategory as unknown as (fd: FormData) => Promise<void>} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">

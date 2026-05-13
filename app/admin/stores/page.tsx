@@ -99,7 +99,7 @@ export default async function AdminStoresPage() {
                     <div className="flex items-center">
                       <div
                         className="w-10 h-10 rounded-lg mr-3 flex items-center justify-center"
-                        style={{ backgroundColor: tenant.primary_color }}
+                        style={{ backgroundColor: tenant.primary_color ?? undefined }}
                       >
                         <Store className="w-5 h-5 text-white" />
                       </div>
@@ -201,7 +201,7 @@ export default async function AdminStoresPage() {
         <div id="create-store-form" className="bg-white rounded-lg shadow p-6">
           <h2 className="text-2xl font-bold text-gray-900 mb-6">Create New Store</h2>
 
-          <form action={createTenant} className="space-y-6">
+          <form action={createTenant as unknown as (fd: FormData) => Promise<void>} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">

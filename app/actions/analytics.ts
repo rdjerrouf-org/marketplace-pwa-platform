@@ -142,8 +142,9 @@ export async function getStoreAnalytics(
       const dayStart = startOfDay(date)
       const dayEnd = endOfDay(date)
 
-      // Filter orders for this specific day
+      // Filter orders for this specific day (skip orders without a created_at date)
       const dayOrders = currentOrders?.filter(order => {
+        if (!order.created_at) return false
         const orderDate = new Date(order.created_at)
         return orderDate >= dayStart && orderDate <= dayEnd
       }) || []
@@ -163,7 +164,7 @@ export async function getStoreAnalytics(
         product_id,
         product_name,
         quantity,
-        price,
+        unit_price,
         order:orders!inner(tenant_id, created_at)
       `)
       .eq('order.tenant_id', tenantId)
@@ -187,7 +188,7 @@ export async function getStoreAnalytics(
       product_id: string
       product_name: string
       quantity: number
-      price: number
+      unit_price: number
       order: string
     }
 
@@ -205,7 +206,7 @@ export async function getStoreAnalytics(
       }
 
       // Accumulate sales data
-      existing.revenue += typedItem.price * typedItem.quantity
+      existing.revenue += typedItem.unit_price * typedItem.quantity
       existing.quantity += typedItem.quantity
       existing.orders.add(typedItem.order)
 
@@ -228,7 +229,9 @@ export async function getStoreAnalytics(
     // Count orders by status using Map
     const statusCounts = new Map<string, number>()
     currentOrders?.forEach(order => {
-      statusCounts.set(order.status, (statusCounts.get(order.status) || 0) + 1)
+      // status is string | null; skip null statuses
+      const status = order.status ?? 'unknown'
+      statusCounts.set(status, (statusCounts.get(status) || 0) + 1)
     })
 
     // Convert to array with percentages, sorted by count (most common first)
@@ -257,14 +260,14 @@ export async function getStoreAnalytics(
 
     if (recentError) throw recentError
 
-    // Map to clean data structure
+    // Map to clean data structure — coerce nulls to safe defaults
     const recentOrders = recentOrdersData?.map(order => ({
       id: order.id,
       order_number: order.order_number,
       customer_name: order.customer_name,
       total: order.total,
-      status: order.status,
-      created_at: order.created_at
+      status: order.status ?? 'pending',
+      created_at: order.created_at ?? new Date().toISOString()
     })) || []
 
     // Return complete analytics object
@@ -340,7 +343,7 @@ export async function getProductAnalytics(
       .from('order_items')
       .select(`
         quantity,
-        price,
+        unit_price,
         order:orders!inner(tenant_id, created_at)
       `)
       .eq('product_id', productId)
@@ -353,7 +356,7 @@ export async function getProductAnalytics(
     // Type definition for Supabase query result
     type ProductOrderItem = {
       quantity: number
-      price: number
+      unit_price: number
       order: {
         tenant_id: string
         created_at: string
@@ -363,7 +366,7 @@ export async function getProductAnalytics(
     const typedItems = (orderItems || []) as unknown as ProductOrderItem[]
 
     // Calculate aggregate metrics
-    const totalRevenue = typedItems.reduce((sum, item) => sum + (item.price * item.quantity), 0)
+    const totalRevenue = typedItems.reduce((sum, item) => sum + (item.unit_price * item.quantity), 0)
     const totalQuantitySold = typedItems.reduce((sum, item) => sum + item.quantity, 0)
     const totalOrders = typedItems.length
     const averageQuantityPerOrder = totalOrders > 0 ? totalQuantitySold / totalOrders : 0
@@ -384,7 +387,7 @@ export async function getProductAnalytics(
       return {
         date: format(date, 'MMM dd'),  // e.g., "Dec 22"
         quantity: dayItems.reduce((sum, item) => sum + item.quantity, 0),
-        revenue: dayItems.reduce((sum, item) => sum + (item.price * item.quantity), 0)
+        revenue: dayItems.reduce((sum, item) => sum + (item.unit_price * item.quantity), 0)
       }
     })
 

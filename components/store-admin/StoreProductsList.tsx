@@ -70,7 +70,7 @@ export function StoreProductsList({
     const matchesCategory = selectedCategory === 'all' || product.category_id === selectedCategory
 
     let matchesStatus = true
-    if (statusFilter === 'active') matchesStatus = product.is_active
+    if (statusFilter === 'active') matchesStatus = product.is_active === true
     if (statusFilter === 'inactive') matchesStatus = !product.is_active
     if (statusFilter === 'low_stock') matchesStatus = (product.stock_quantity || 0) < 10
 

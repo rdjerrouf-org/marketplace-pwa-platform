@@ -98,7 +98,7 @@ export default async function CategoryEditPage({ params }: CategoryEditPageProps
 
         <div className="bg-white rounded-lg shadow p-6">
           <CategoryForm
-            category={category}
+            category={category as any}
             tenants={tenants || []}
             onUpdate={updateCategory}
             onDelete={deleteCategory}

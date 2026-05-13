@@ -115,7 +115,7 @@ export async function exportCustomersToCSV(
   try {
     const supabase = await createServerActionClient()
 
-    // Fetch all orders with user profiles
+    // Fetch all orders with customer info (stored directly on order for export)
     const { data: orders, error: ordersError } = await supabase
       .from('orders')
       .select(`
@@ -123,13 +123,9 @@ export async function exportCustomersToCSV(
         user_id,
         total,
         created_at,
-        profiles!inner(
-          id,
-          email,
-          full_name,
-          phone,
-          created_at
-        )
+        customer_name,
+        customer_email,
+        customer_phone
       `)
       .eq('tenant_id', tenantId)
       .order('created_at', { ascending: false })
@@ -151,33 +147,33 @@ export async function exportCustomersToCSV(
       lastOrderDate: string
     }
 
-    // Group orders by customer
+    // Group orders by customer (using customer info stored on the order)
     const customersMap = new Map<string, CustomerAggregate>()
 
     orders.forEach(order => {
-      const profile = order.profiles
-      if (!profile || !order.user_id) return
+      if (!order.user_id) return
 
       if (!customersMap.has(order.user_id)) {
         customersMap.set(order.user_id, {
           id: order.user_id,
-          email: profile.email,
-          full_name: profile.full_name || '',
-          phone: profile.phone || '',
-          created_at: profile.created_at,
+          email: order.customer_email || '',
+          full_name: order.customer_name || '',
+          phone: order.customer_phone || '',
+          created_at: order.created_at ?? new Date().toISOString(),
           totalOrders: 0,
           totalSpent: 0,
-          lastOrderDate: order.created_at
+          lastOrderDate: order.created_at ?? new Date().toISOString()
         })
       }
 
-      const customer = customersMap.get(order.user_id)
+      const customer = customersMap.get(order.user_id)!
       customer.totalOrders += 1
       customer.totalSpent += order.total
 
       // Update last order date if this order is more recent
-      if (new Date(order.created_at) > new Date(customer.lastOrderDate)) {
-        customer.lastOrderDate = order.created_at
+      const orderDate = order.created_at ?? ''
+      if (orderDate && new Date(orderDate) > new Date(customer.lastOrderDate)) {
+        customer.lastOrderDate = orderDate
       }
     })
 
@@ -285,7 +281,7 @@ export async function exportOrdersToCSV(
   try {
     const supabase = await createServerActionClient()
 
-    // Fetch all orders with profiles and items count
+    // Fetch all orders with items count (wilaya/commune stored directly on orders)
     const { data: orders, error: ordersError } = await supabase
       .from('orders')
       .select(`
@@ -295,13 +291,11 @@ export async function exportOrdersToCSV(
         status,
         created_at,
         delivery_address,
-        delivery_wilaya,
-        delivery_commune,
+        wilaya,
+        commune,
         payment_method,
-        profiles!inner(
-          full_name,
-          email
-        ),
+        customer_name,
+        customer_email,
         order_items(count)
       `)
       .eq('tenant_id', tenantId)
@@ -330,21 +324,20 @@ export async function exportOrdersToCSV(
 
     // Transform orders for CSV
     const ordersData = orders.map(order => {
-      const profile = order.profiles
       const itemsCount = Array.isArray(order.order_items) ? order.order_items.length : 0
 
       return {
         order_number: order.order_number,
-        customer_name: profile?.full_name || profile?.email || '-',
-        customer_email: profile?.email || '-',
+        customer_name: order.customer_name || '-',
+        customer_email: order.customer_email || '-',
         status: statusLabels[order.status as keyof typeof statusLabels]?.[locale === 'ar' ? 'ar' : 'fr'] || order.status,
         payment_method: paymentLabels[order.payment_method as keyof typeof paymentLabels]?.[locale === 'ar' ? 'ar' : 'fr'] || order.payment_method,
         items_count: itemsCount,
         total: formatCurrency(order.total),
-        delivery_wilaya: order.delivery_wilaya || '-',
-        delivery_commune: order.delivery_commune || '-',
+        delivery_wilaya: order.wilaya || '-',
+        delivery_commune: order.commune || '-',
         delivery_address: order.delivery_address || '-',
-        created_at: new Date(order.created_at).toLocaleDateString(locale === 'ar' ? 'ar-DZ' : 'fr-FR')
+        created_at: new Date(order.created_at ?? Date.now()).toLocaleDateString(locale === 'ar' ? 'ar-DZ' : 'fr-FR')
       }
     })
 
@@ -414,10 +407,9 @@ export async function exportProductsToCSV(
         name,
         name_ar,
         name_fr,
-        sku,
         price,
         stock_quantity,
-        status,
+        is_active,
         created_at,
         categories!inner(
           name,
@@ -433,9 +425,10 @@ export async function exportProductsToCSV(
       return { data: null, error: 'No products found' }
     }
 
-    // Status labels
+    // Active/inactive labels (products have is_active, not a status field)
     const statusLabels = {
       active: { ar: 'نشط', fr: 'Actif' },
+      inactive: { ar: 'غير نشط', fr: 'Inactif' },
       draft: { ar: 'مسودة', fr: 'Brouillon' },
       archived: { ar: 'مؤرشف', fr: 'Archivé' }
     }
@@ -450,14 +443,14 @@ export async function exportProductsToCSV(
         ? (category?.name_ar || category?.name || '-')
         : (category?.name_fr || category?.name || '-')
 
+      const statusKey = product.is_active ? 'active' : 'inactive'
       return {
         name: productName,
         category: categoryName,
-        sku: product.sku || '-',
         price: formatCurrency(product.price),
         stock_quantity: product.stock_quantity,
-        status: statusLabels[product.status as keyof typeof statusLabels]?.[locale === 'ar' ? 'ar' : 'fr'] || product.status,
-        created_at: new Date(product.created_at).toLocaleDateString(locale === 'ar' ? 'ar-DZ' : 'fr-FR')
+        status: statusLabels[statusKey][locale === 'ar' ? 'ar' : 'fr'],
+        created_at: new Date(product.created_at ?? Date.now()).toLocaleDateString(locale === 'ar' ? 'ar-DZ' : 'fr-FR')
       }
     })
 
@@ -465,7 +458,6 @@ export async function exportProductsToCSV(
     const headers = locale === 'ar' ? {
       name: 'اسم المنتج',
       category: 'الفئة',
-      sku: 'رمز SKU',
       price: 'السعر',
       stock_quantity: 'الكمية المتوفرة',
       status: 'الحالة',
@@ -473,7 +465,6 @@ export async function exportProductsToCSV(
     } : {
       name: 'Nom du Produit',
       category: 'Catégorie',
-      sku: 'Code SKU',
       price: 'Prix',
       stock_quantity: 'Stock Disponible',
       status: 'Statut',
@@ -535,6 +526,7 @@ export async function exportAnalyticsToCSV(
     const dayMap = new Map<string, { revenue: number; orders: number; customers: Set<string> }>()
 
     orders.forEach(order => {
+      if (!order.created_at) return
       const date = new Date(order.created_at)
       const dayKey = date.toISOString().split('T')[0] // YYYY-MM-DD
 

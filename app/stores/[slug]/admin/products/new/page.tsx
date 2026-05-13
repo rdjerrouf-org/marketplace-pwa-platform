@@ -86,7 +86,7 @@ export default async function NewProductPage({ params, searchParams }: NewProduc
    * Verify user has 'products' permission
    * Supports role-based access control (owner/admin/manager)
    */
-  if (!storeAdmin.permissions?.products) {
+  if (!(storeAdmin.permissions as Record<string, boolean>)?.products) {
     redirect(`/stores/${resolvedParams.slug}/admin?locale=${locale}`)  // No permission, go to admin dashboard
   }
 

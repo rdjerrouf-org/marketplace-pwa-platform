@@ -52,7 +52,7 @@ export default async function StoreInventoryPage({ params, searchParams }: Store
   }
 
   // Check if user has products permission (required for inventory management)
-  if (!storeAdmin.permissions?.products) {
+  if (!(storeAdmin.permissions as Record<string, boolean>)?.products) {
     redirect(`/stores/${resolvedParams.slug}/admin?locale=${locale}`)
   }
 
@@ -86,12 +86,12 @@ export default async function StoreInventoryPage({ params, searchParams }: Store
   return (
     <StoreAdminLayout tenant={tenant} locale={locale}>
       <StoreInventoryList
-        products={products || []}
-        recentTransactions={recentTransactions || []}
+        products={(products || []) as any}
+        recentTransactions={(recentTransactions || []) as any}
         tenant={tenant}
         locale={locale}
         statusFilter={statusFilter}
-        canManageInventory={storeAdmin.permissions?.products === true}
+        canManageInventory={(storeAdmin.permissions as Record<string, boolean>)?.products === true}
       />
     </StoreAdminLayout>
   )

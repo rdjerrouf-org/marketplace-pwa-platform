@@ -130,14 +130,16 @@ export function StockAdjustmentModal({
 
     startTransition(async () => {
       try {
+        // Cast transactionType to the expected enum before passing to the action
+        type TransactionType = 'purchase' | 'sale' | 'return' | 'adjustment' | 'damage' | 'expiry' | 'transfer' | 'restock'
         const result = await adjustProductStock({
           product_id: product.id,
           quantity_change: change,
-          transaction_type: transactionType,
+          transaction_type: transactionType as TransactionType,
           reason: reason || t.manualAdjustment,
           notes: notes || null,
           tenant_slug: tenantSlug
-        })
+        } as { product_id: string; quantity_change: number; transaction_type: TransactionType; reason: string; notes: string | null; tenant_slug: string })
 
         if (!result.success) {
           setError(result.error || 'Failed to adjust stock')

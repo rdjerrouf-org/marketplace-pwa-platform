@@ -99,7 +99,7 @@ export default function PromotionsPage({ params, searchParams }: PromotionsPageP
           throw new Error('Not authorized')
         }
 
-        const hasPermission = admin.permissions?.products || admin.permissions?.settings
+        const hasPermission = (admin.permissions as Record<string, boolean>)?.products || (admin.permissions as Record<string, boolean>)?.settings
         if (!hasPermission) {
           setHasPermission(false)
           setError(locale === 'ar'

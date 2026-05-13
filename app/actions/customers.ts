@@ -217,11 +217,17 @@ export async function getCustomerDetails(
     const supabase = await createServerActionClient()
 
     // Get customer profile
-    const { data: profile, error: profileError } = await supabase
+    const { data: profileRaw, error: profileError } = await supabase
       .from('profiles')
       .select('*')
       .eq('id', customerId)
       .single()
+
+    // Cast to allow flexible field access (profiles schema may differ from Customer interface)
+    const profile = profileRaw as typeof profileRaw & {
+      email?: string
+      full_name?: string | null
+    }
 
     if (profileError) throw profileError
 
@@ -265,7 +271,7 @@ export async function getCustomerDetails(
     const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000)
     const sixtyDaysAgo = new Date(now.getTime() - 60 * 24 * 60 * 60 * 1000)
     const lastOrderTime = lastOrderDate ? new Date(lastOrderDate) : null
-    const accountAge = new Date(profile.created_at)
+    const accountAge = new Date(profile.created_at ?? Date.now())
 
     let segment: Customer['segment']
     if (totalOrders === 1 && accountAge > thirtyDaysAgo) {
@@ -292,10 +298,10 @@ export async function getCustomerDetails(
       data: {
         customer: {
           id: profile.id,
-          email: profile.email,
-          full_name: profile.full_name,
-          phone: profile.phone,
-          created_at: profile.created_at,
+          email: profile.email ?? '',
+          full_name: profile.full_name ?? null,
+          phone: profile.phone ?? null,
+          created_at: profile.created_at ?? new Date().toISOString(),
           totalOrders,
           totalSpent,
           averageOrderValue,

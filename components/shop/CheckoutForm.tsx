@@ -239,7 +239,7 @@ export function CheckoutForm({ tenant, cartItems, userProfile, locale }: Checkou
           console.log('💳 CheckoutForm: Card payment selected, initiating Chargily checkout...')
 
           // Create Chargily checkout session
-          const paymentResult = await createCheckoutSession(result.order.id)
+          const paymentResult = await createCheckoutSession(result.order!.id)
 
           if (paymentResult.success && paymentResult.checkout_url) {
             console.log('💳 CheckoutForm: Chargily checkout created, redirecting...')

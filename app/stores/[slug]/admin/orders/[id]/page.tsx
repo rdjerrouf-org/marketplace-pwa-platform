@@ -47,7 +47,7 @@ export default async function OrderDetailPage({ params, searchParams }: OrderDet
     .eq('is_active', true)
     .single()
 
-  if (!storeAdmin || !storeAdmin.permissions?.orders) {
+  if (!storeAdmin || !(storeAdmin.permissions as Record<string, boolean>)?.orders) {
     redirect(`/stores/${resolvedParams.slug}?locale=${locale}`)
   }
 
@@ -66,7 +66,7 @@ export default async function OrderDetailPage({ params, searchParams }: OrderDet
         refunds={data.refunds}
         tenant={tenant}
         locale={locale}
-        canEdit={storeAdmin.permissions?.orders === true}
+        canEdit={(storeAdmin.permissions as Record<string, boolean>)?.orders === true}
       />
     </StoreAdminLayout>
   )

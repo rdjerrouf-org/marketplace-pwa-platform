@@ -89,7 +89,7 @@ export async function addProductImage(
       .eq('is_active', true)
       .single()
 
-    if (!admin || !admin.permissions?.products) {
+    if (!admin || !(admin.permissions as Record<string, unknown>)?.products) {
       return { data: null, error: 'Not authorized' }
     }
 
@@ -177,7 +177,7 @@ export async function updateProductImage(
       .eq('is_active', true)
       .single()
 
-    if (!admin || !admin.permissions?.products) {
+    if (!admin || !(admin.permissions as Record<string, unknown>)?.products) {
       return { data: null, error: 'Not authorized' }
     }
 
@@ -233,7 +233,7 @@ export async function deleteProductImage(
       .eq('is_active', true)
       .single()
 
-    if (!admin || !admin.permissions?.products) {
+    if (!admin || !(admin.permissions as Record<string, unknown>)?.products) {
       return { error: 'Not authorized' }
     }
 
@@ -284,7 +284,7 @@ export async function setPrimaryImage(
       .eq('is_active', true)
       .single()
 
-    if (!admin || !admin.permissions?.products) {
+    if (!admin || !(admin.permissions as Record<string, unknown>)?.products) {
       return { error: 'Not authorized' }
     }
 
@@ -344,7 +344,7 @@ export async function reorderProductImages(
       .eq('is_active', true)
       .single()
 
-    if (!admin || !admin.permissions?.products) {
+    if (!admin || !(admin.permissions as Record<string, unknown>)?.products) {
       return { error: 'Not authorized' }
     }
 

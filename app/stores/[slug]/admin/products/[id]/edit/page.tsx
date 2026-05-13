@@ -73,7 +73,7 @@ export default async function EditProductPage({ params, searchParams }: EditProd
   }
 
   // Check if user has permission to manage products
-  if (!storeAdmin.permissions?.products) {
+  if (!(storeAdmin.permissions as Record<string, boolean>)?.products) {
     redirect(`/stores/${resolvedParams.slug}/admin?locale=${locale}`)
   }
 
@@ -128,7 +128,7 @@ export default async function EditProductPage({ params, searchParams }: EditProd
           <ProductForm
             tenants={[{ id: tenant.id, name: tenant.name, slug: tenant.slug }]}
             categories={categories || []}
-            initialData={product}
+            initialData={product as any}
             isEditing={true}
             productId={product.id}
             isStoreAdmin={true}

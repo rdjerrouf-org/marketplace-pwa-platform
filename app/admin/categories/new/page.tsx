@@ -63,7 +63,7 @@ export default async function NewCategoryPage() {
         </div>
 
         <div className="bg-white rounded-lg shadow p-6">
-          <form action={createCategory} className="space-y-6">
+          <form action={createCategory as unknown as (fd: FormData) => Promise<void>} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">

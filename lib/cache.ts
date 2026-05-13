@@ -1,4 +1,4 @@
-import { unstable_cache } from 'next/cache'
+import { unstable_cache, revalidateTag } from 'next/cache'
 import { cache } from 'react'
 
 // Cache configuration
@@ -267,11 +267,7 @@ export class CacheWarmer {
 // Helper function to invalidate cache by tag
 export function revalidateCache(tag: string) {
   try {
-    // This would be implemented differently in production
-    // For now, we'll use the Next.js revalidateTag when available
-    if (typeof revalidateTag !== 'undefined') {
-      revalidateTag(tag)
-    }
+    ;(revalidateTag as (tag: string) => void)(tag)
   } catch (error) {
     console.warn('Cache revalidation failed:', error)
   }

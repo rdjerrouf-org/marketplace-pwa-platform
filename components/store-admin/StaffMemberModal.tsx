@@ -60,10 +60,11 @@ export default function StaffMemberModal({
     staffMember?.role === 'owner' ? 'admin' : (staffMember?.role || 'admin') as 'admin' | 'manager'
   )
   const [permissions, setPermissions] = useState({
-    products: staffMember?.permissions.products || true,
-    orders: staffMember?.permissions.orders || true,
-    customers: staffMember?.permissions.customers || false,
-    settings: staffMember?.permissions.settings || false
+    // Use optional chaining to safely access permissions (may be null)
+    products: staffMember?.permissions?.products ?? true,
+    orders: staffMember?.permissions?.orders ?? true,
+    customers: staffMember?.permissions?.customers ?? false,
+    settings: staffMember?.permissions?.settings ?? false
   })
 
   // UI state

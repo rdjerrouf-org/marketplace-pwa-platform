@@ -199,10 +199,10 @@ export default function StaffMembersList({
                   <div className="flex items-center gap-2 mt-1">
                     <span
                       className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${
-                        roleBadgeColors[member.role]
+                        roleBadgeColors[member.role as keyof typeof roleBadgeColors] ?? 'bg-gray-100 text-gray-800'
                       }`}
                     >
-                      {labels[member.role]}
+                      {labels[member.role as keyof typeof labels] ?? member.role}
                     </span>
                     {!member.is_active && (
                       <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800">
@@ -235,25 +235,25 @@ export default function StaffMembersList({
                     {labels.permissions}
                   </p>
                   <div className="flex flex-wrap gap-1">
-                    {member.permissions.products && (
+                    {member.permissions?.products && (
                       <span className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-gray-100 text-gray-700">
                         <Check className="w-3 h-3 mr-1" />
                         {labels.products}
                       </span>
                     )}
-                    {member.permissions.orders && (
+                    {member.permissions?.orders && (
                       <span className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-gray-100 text-gray-700">
                         <Check className="w-3 h-3 mr-1" />
                         {labels.orders}
                       </span>
                     )}
-                    {member.permissions.customers && (
+                    {member.permissions?.customers && (
                       <span className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-gray-100 text-gray-700">
                         <Check className="w-3 h-3 mr-1" />
                         {labels.customers}
                       </span>
                     )}
-                    {member.permissions.settings && (
+                    {member.permissions?.settings && (
                       <span className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-gray-100 text-gray-700">
                         <Check className="w-3 h-3 mr-1" />
                         {labels.settings}

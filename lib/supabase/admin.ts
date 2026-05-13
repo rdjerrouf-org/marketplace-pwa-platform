@@ -26,11 +26,11 @@ export async function getAdminTenants() {
 }
 
 export async function createTenant(tenantData: {
-  subdomain: string
+  slug: string
+  name: string
   name_ar: string
   name_fr: string
   logo_url?: string
-  settings?: any
 }) {
   const supabase = createAdminClient()
 

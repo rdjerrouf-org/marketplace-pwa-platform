@@ -208,7 +208,7 @@ export async function createPromotion(
       return { data: null, error: 'Not authorized' }
     }
 
-    const hasPermission = admin.permissions?.products || admin.permissions?.settings
+    const hasPermission = (admin.permissions as Record<string, unknown>)?.products || (admin.permissions as Record<string, unknown>)?.settings
     if (!hasPermission) {
       return { data: null, error: 'Insufficient permissions' }
     }
@@ -305,7 +305,7 @@ export async function updatePromotion(
       return { data: null, error: 'Not authorized' }
     }
 
-    const hasPermission = admin.permissions?.products || admin.permissions?.settings
+    const hasPermission = (admin.permissions as Record<string, unknown>)?.products || (admin.permissions as Record<string, unknown>)?.settings
     if (!hasPermission) {
       return { data: null, error: 'Insufficient permissions' }
     }
@@ -405,7 +405,7 @@ export async function deletePromotion(
       return { data: null, error: 'Not authorized' }
     }
 
-    const hasPermission = admin.permissions?.products || admin.permissions?.settings
+    const hasPermission = (admin.permissions as Record<string, unknown>)?.products || (admin.permissions as Record<string, unknown>)?.settings
     if (!hasPermission) {
       return { data: null, error: 'Insufficient permissions' }
     }

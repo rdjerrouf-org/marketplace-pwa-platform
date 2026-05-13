@@ -74,7 +74,7 @@ export default async function CustomersPage({ params, searchParams }: CustomersP
   }
 
   // Check if user has customers permission
-  const hasCustomersPermission = storeAdmin.permissions?.customers === true ||
+  const hasCustomersPermission = (storeAdmin.permissions as Record<string, boolean>)?.customers === true ||
     storeAdmin.role === 'owner'
 
   if (!hasCustomersPermission) {

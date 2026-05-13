@@ -33,7 +33,7 @@ export function dbProductsToFrontend(dbProducts: DbProduct[]): FrontendProduct[]
     imageUrl: product.image_url || undefined,
     unit: product.unit || 'piece',
     stock: product.stock_quantity || 0,
-    isAvailable: product.is_active && (product.stock_quantity || 0) > 0,
+    isAvailable: (product.is_active === true) && (product.stock_quantity || 0) > 0,
     categoryId: product.category_id || undefined
   }))
 }
@@ -54,6 +54,8 @@ export function getDisplayName(
   }
   return product.name
 }
+
+export type Product = FrontendProduct
 
 export function getDisplayDescription(
   product: FrontendProduct,

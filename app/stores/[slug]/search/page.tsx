@@ -31,7 +31,7 @@ export default async function SearchPage({ params, searchParams }: SearchPagePro
   const categories = await getCategoriesByTenant(tenant.id)
 
   // Search products if query exists
-  let products = []
+  let products: ReturnType<typeof dbProductsToFrontend> = []
   if (query && query.trim()) {
     const dbProducts = await searchProducts(tenant.id, query.trim())
     products = dbProductsToFrontend(dbProducts)

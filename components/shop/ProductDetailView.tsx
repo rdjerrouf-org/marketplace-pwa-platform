@@ -31,7 +31,8 @@ export function ProductDetailView({ product, relatedProducts, tenant, locale }: 
   const name = getDisplayName(product, locale)
   const description = getDisplayDescription(product, locale)
 
-  const images = product.images && product.images.length > 0 ? product.images : ['/placeholder-product.jpg']
+  // FrontendProduct uses imageUrl (single image); build an images array from it
+  const images = product.imageUrl ? [product.imageUrl] : ['/placeholder-product.jpg']
 
   const handleAddToCart = () => {
     addItem(product, tenant.id, quantity)
@@ -102,7 +103,7 @@ export function ProductDetailView({ product, relatedProducts, tenant, locale }: 
             {/* Image Thumbnails */}
             {images.length > 1 && (
               <div className={`flex gap-2 overflow-x-auto pb-2 ${isRTL ? 'flex-row-reverse' : ''}`}>
-                {images.map((image, index) => (
+                {images.map((image: string, index: number) => (
                   <button
                     key={index}
                     onClick={() => setSelectedImageIndex(index)}
@@ -213,7 +214,7 @@ export function ProductDetailView({ product, relatedProducts, tenant, locale }: 
             )}
 
             {/* Nutritional Info - if available */}
-            {product.nutritionalInfo && (
+            {(product as any).nutritionalInfo && (
               <div>
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">
                   {locale === 'ar' ? 'المعلومات الغذائية' : 'Informations nutritionnelles'}
@@ -305,8 +306,8 @@ export function ProductDetailView({ product, relatedProducts, tenant, locale }: 
                 </div>
                 <p className="text-sm text-blue-700">
                   {locale === 'ar'
-                    ? `للطلبات فوق ${tenant.minimum_order / 100} دج`
-                    : `pour les commandes supérieures à ${tenant.minimum_order / 100} DZD`
+                    ? `للطلبات فوق ${(tenant.minimum_order ?? 0) / 100} دج`
+                    : `pour les commandes supérieures à ${(tenant.minimum_order ?? 0) / 100} DZD`
                   }
                 </p>
                 <div className={`flex items-center gap-2 ${isRTL ? 'flex-row-reverse' : ''}`}>

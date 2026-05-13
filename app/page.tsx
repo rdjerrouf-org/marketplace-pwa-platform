@@ -102,7 +102,7 @@ export default async function HomePage() {
                 >
                   <div className="p-6">
                     <div className="w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center"
-                         style={{ backgroundColor: tenant.primary_color }}>
+                         style={{ backgroundColor: tenant.primary_color ?? undefined }}>
                       <span className="text-white text-xl font-bold">
                         {tenant.name.charAt(0).toUpperCase()}
                       </span>

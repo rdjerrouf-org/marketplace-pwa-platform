@@ -85,8 +85,8 @@ export async function signIn(formData: FormData) {
     }
 
     if (error instanceof z.ZodError) {
-      console.error('🔴 Server: Validation error:', error.errors)
-      return { success: false, error: 'Validation failed', errors: error.errors }
+      console.error('🔴 Server: Validation error:', error.issues)
+      return { success: false, error: 'Validation failed', errors: error.issues }
     }
 
     console.error('🔴 Server: Sign in error:', error)
@@ -146,7 +146,7 @@ export async function signUp(formData: FormData) {
     }
 
     if (error instanceof z.ZodError) {
-      return { success: false, error: 'Validation failed', errors: error.errors }
+      return { success: false, error: 'Validation failed', errors: error.issues }
     }
 
     console.error('Sign up error:', error)
@@ -190,7 +190,7 @@ export async function forgotPassword(formData: FormData) {
 
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return { success: false, error: 'Validation failed', errors: error.errors }
+      return { success: false, error: 'Validation failed', errors: error.issues }
     }
     return { success: false, error: 'An unexpected error occurred' }
   }
@@ -227,7 +227,7 @@ export async function resetPassword(formData: FormData) {
     }
 
     if (error instanceof z.ZodError) {
-      return { success: false, error: 'Validation failed', errors: error.errors }
+      return { success: false, error: 'Validation failed', errors: error.issues }
     }
 
     console.error('Reset password error:', error)

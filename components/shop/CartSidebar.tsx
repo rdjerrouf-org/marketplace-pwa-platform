@@ -143,10 +143,10 @@ export function CartSidebar({ tenantId, tenantSlug, locale }: CartSidebarProps) 
                             {items.map((item) => (
                               <li key={item.id} className="flex py-6">
                                 <div className={`h-24 w-24 flex-shrink-0 overflow-hidden rounded-md border border-gray-200 ${isRTL ? 'ml-4' : 'mr-4'}`}>
-                                  {item.product.images && item.product.images.length > 0 ? (
+                                  {item.product.imageUrl ? (
                                     <Image
-                                      src={item.product.images[0]}
-                                      alt={locale === 'ar' ? item.product.nameAr || item.product.name : item.product.name}
+                                      src={item.product.imageUrl}
+                                      alt={locale === 'ar' ? item.product.name_ar || item.product.name : item.product.name}
                                       width={96}
                                       height={96}
                                       className="h-full w-full object-cover object-center"
@@ -163,7 +163,7 @@ export function CartSidebar({ tenantId, tenantSlug, locale }: CartSidebarProps) 
                                     <div className={`flex justify-between text-base font-medium text-gray-900 ${isRTL ? 'flex-row-reverse' : ''}`}>
                                       <h3>
                                         {locale === 'ar'
-                                          ? item.product.nameAr || item.product.name
+                                          ? item.product.name_ar || item.product.name
                                           : item.product.name
                                         }
                                       </h3>
@@ -203,7 +203,7 @@ export function CartSidebar({ tenantId, tenantSlug, locale }: CartSidebarProps) 
                                       onClick={() => {
                                         console.log('🛒 CartSidebar: Remove button clicked', {
                                           productId: item.product.id,
-                                          productName: locale === 'ar' ? item.product.nameAr || item.product.name : item.product.name
+                                          productName: locale === 'ar' ? item.product.name_ar || item.product.name : item.product.name
                                         })
                                         removeItem(item.product.id)
                                       }}

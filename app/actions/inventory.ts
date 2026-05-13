@@ -42,16 +42,16 @@ export async function adjustProductStock(input: z.infer<typeof adjustStockSchema
       .from('store_admins')
       .select('permissions')
       .eq('user_id', user.id)
-      .eq('tenant_id', product.tenant_id)
+      .eq('tenant_id', product.tenant_id ?? '')
       .eq('is_active', true)
       .single()
 
-    if (!storeAdmin || !storeAdmin.permissions?.products) {
+    if (!storeAdmin || !(storeAdmin.permissions as Record<string, unknown>)?.products) {
       return { success: false, error: 'Not authorized to manage inventory' }
     }
 
-    // Calculate new stock quantity
-    const quantityBefore = product.stock_quantity
+    // Calculate new stock quantity (stock_quantity is number | null in DB)
+    const quantityBefore = product.stock_quantity ?? 0
     const quantityAfter = quantityBefore + validated.quantity_change
 
     // Start a transaction to update stock and log the change
@@ -73,7 +73,7 @@ export async function adjustProductStock(input: z.infer<typeof adjustStockSchema
     const { error: transactionError } = await supabase
       .from('inventory_transactions')
       .insert({
-        tenant_id: product.tenant_id,
+        tenant_id: product.tenant_id ?? '',
         product_id: validated.product_id,
         transaction_type: validated.transaction_type,
         quantity_before: quantityBefore,

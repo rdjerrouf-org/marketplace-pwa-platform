@@ -197,7 +197,7 @@ export async function createSubscriptionPlan(
 
     const { data: plan, error } = await supabase
       .from('subscription_plans')
-      .insert(input)
+      .insert(input as any)
       .select()
       .single()
 
@@ -521,7 +521,7 @@ export async function getPlatformInvoices(
 
     if (error) throw error
 
-    return { data: invoices as PlatformInvoice[], error: null }
+    return { data: invoices as unknown as PlatformInvoice[], error: null }
   } catch (err) {
     console.error('Error fetching platform invoices:', err)
     return {
@@ -555,7 +555,7 @@ export async function getPlatformInvoice(
 
     if (error) throw error
 
-    return { data: invoice as PlatformInvoice, error: null }
+    return { data: invoice as unknown as PlatformInvoice, error: null }
   } catch (err) {
     console.error('Error fetching platform invoice:', err)
     return {
@@ -591,7 +591,7 @@ export async function createPlatformInvoice(
     const discountAmount = 0 // Add discount if needed
     const totalAmount = subtotal + taxAmount - discountAmount
 
-    const { data: invoice, error } = await supabase
+    const { data: invoice, error } = await (supabase as any)
       .from('platform_invoices')
       .insert({
         tenant_id: input.tenant_id,
@@ -614,7 +614,7 @@ export async function createPlatformInvoice(
 
     revalidatePath('/admin/financials')
 
-    return { data: invoice as PlatformInvoice, error: null }
+    return { data: invoice as unknown as PlatformInvoice, error: null }
   } catch (err) {
     console.error('Error creating platform invoice:', err)
     return {
