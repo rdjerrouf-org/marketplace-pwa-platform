@@ -1,7 +1,6 @@
 import { createServerClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { OrdersList } from '@/components/shop/OrdersList'
-import { getTranslations } from 'next-intl/server'
 
 interface OrdersPageProps {
   params: {
@@ -14,7 +13,6 @@ interface OrdersPageProps {
 
 export default async function OrdersPage({ params, searchParams }: OrdersPageProps) {
   const locale = (searchParams.locale || 'ar') as 'fr' | 'ar'
-  const t = await getTranslations('orders')
   const supabase = await createServerClient()
 
   // Check authentication
