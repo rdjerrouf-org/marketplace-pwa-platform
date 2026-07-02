@@ -66,3 +66,5 @@ next-env.d.ts
 *.tmp
 *.temp
 .cache/
+.mcp.json
+.claude/settings.local.json
