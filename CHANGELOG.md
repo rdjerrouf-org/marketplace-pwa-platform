@@ -2,6 +2,40 @@
 
 All notable changes to the Marketplace PWA Platform will be documented in this file.
 
+## [2026-07-02] - Rebrand to Multi-Vertical Marketplace + Global Admin Security
+
+### Changed
+- **Rebrand from grocery-specific to generic multi-vertical marketplace**
+  (clothing, construction, furniture, groceries, …). Neutralized "store/marketplace"
+  wording across all docs, SQL comments/seed, and user-facing UI (AR/FR/EN).
+- Sample tenant slug `ahmed-grocery` → `ahmed-store`, kept consistent across
+  `seed.sql`, category migrations, and helper scripts (no orphaned lookups).
+- UI: layout metadata, `manifest.json`, landing page, store footers, admin copy,
+  settings placeholders, email from-name, PWA icon, and service worker.
+- Project renamed: `package.json` name + `supabase/config.toml` `project_id` →
+  `marketplace-pwa-platform`.
+
+### Fixed
+- **Broken landing-page links** (`/stores/ahmed-grocery` → `/stores/ahmed-store`).
+- **`/admin` had no authentication** (open `// TODO` in `middleware.ts`). Added a
+  global-admin guard: only emails in `ADMIN_EMAILS` may access any `/admin/*` route
+  (including `/admin/stores/*`, which previously fell through the guard entirely).
+- **Store creation was silently blocked by RLS**: `app/admin/stores/new/page.tsx`
+  used the RLS-scoped user client, but tenant `INSERT` is service-role-only per
+  migration `20260512000001`. Switched to the service-role admin client, with
+  defense-in-depth admin re-check, slug validation, duplicate-slug guard, and
+  integer DZD pricing.
+
+### Local Dev
+- `supabase/config.toml` ports remapped to the `5452x` range so the stack coexists
+  with other local Supabase projects.
+
+Verified end-to-end against local Supabase (anon blocked from `/admin`; RLS blocks
+user-client tenant insert / allows service-role; authorized admin creates a store
+that persists). Typecheck + semgrep clean.
+
+---
+
 ## [2026-05-12] - Bug Fixes: RLS Infinite Recursion + Orders 500 + next-intl Config
 
 ### Fixed

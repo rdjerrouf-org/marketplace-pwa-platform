@@ -32,8 +32,10 @@ supabase status                     # Health check + local URLs
 supabase db reset                   # Reset with migrations + seed
 supabase db push                    # Apply migrations to remote
 supabase migration new <name>       # Create new migration file
-# Local Studio: http://localhost:54323
-# Local email (Inbucket): http://127.0.0.1:54324
+# NOTE: this project uses custom ports (5452x) so it coexists with other local
+# Supabase stacks — see supabase/config.toml. Run `supabase status` for live URLs.
+# Local API: http://127.0.0.1:54521 | Studio: http://127.0.0.1:54523
+# Local email (Mailpit): http://127.0.0.1:54524
 ```
 
 TypeScript types auto-generated at `lib/supabase/types.ts` after migrations.
@@ -78,6 +80,7 @@ Runs on every `/stores/:path*` and `/admin/:path*` request:
 2. Sets `x-tenant-id` / `x-tenant-slug` response headers for Server Components
 3. Redirects authenticated users away from `/auth/` pages
 4. Enforces `store_admins` table membership for store admin routes; sets `x-store-admin-role` and `x-store-admin-permissions` headers
+5. Guards **global** `/admin/*` routes: only signed-in users whose email is in `ADMIN_EMAILS` may enter (platform owner). Tenant `INSERT` is service-role-only per RLS, so store creation uses the service-role client (`lib/supabase/admin.ts`).
 
 ### Supabase Client Usage (important — use the right client)
 | Context | Import |
@@ -151,6 +154,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY
 SUPABASE_SERVICE_ROLE_KEY
 NEXT_PUBLIC_APP_URL
 NEXT_PUBLIC_DEFAULT_LOCALE     # ar or fr
+ADMIN_EMAILS                   # comma-separated platform-owner emails allowed into /admin
 CHARGILY_PUBLIC_KEY
 CHARGILY_SECRET_KEY
 ENCRYPTION_KEY                  # 32-byte hex

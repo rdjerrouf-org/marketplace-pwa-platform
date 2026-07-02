@@ -1,6 +1,11 @@
-# Current Development Phase - Updated December 22, 2025
+# Current Development Phase - Updated July 2, 2026
 
 **⚠️ For complete status**: See `/docs/PROJECT_STATUS.md`
+
+**2026-07-02**: Rebranded to a multi-vertical marketplace (not grocery-only).
+Global `/admin` now authenticated (`ADMIN_EMAILS`); store creation uses the
+service-role client. Sample tenant `ahmed-store`; `batim-pro` construction tenant
+added. Local Supabase on ports `5452x`. Details in CHANGELOG `[2026-07-02]`.
 
 ## 🟢 Status: PRODUCTION READY - Awaiting Chargily Feb 2025
 

@@ -2,9 +2,16 @@
 ````markdown
 # 🎯 Marketplace PWA Platform - Complete Project Status
 
-**Last Updated**: December 22, 2025
+**Last Updated**: July 2, 2026
 **Overall Progress**: ~92% Complete
 **Status**: 🟢 PRODUCTION READY (Pending Chargily Account Activation)
+
+> **2026-07-02 update** — Platform rebranded from grocery-specific to a generic
+> **multi-vertical marketplace** (clothing, construction, furniture, groceries, …).
+> Global `/admin` is now authenticated via `ADMIN_EMAILS`, and store creation works
+> through the service-role client (RLS made tenant INSERT platform-only). Sample
+> tenant is now `ahmed-store`; a `batim-pro` construction tenant was added. Local
+> Supabase runs on the `5452x` port range. See CHANGELOG `[2026-07-02]`.
 
 ---
 
