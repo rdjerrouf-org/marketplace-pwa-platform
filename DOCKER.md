@@ -1,6 +1,6 @@
 # Docker Setup Guide
 
-This guide explains how to build and run the Grocery PWA Platform using Docker.
+This guide explains how to build and run the Marketplace PWA Platform using Docker.
 
 ## Prerequisites
 
@@ -16,7 +16,7 @@ This guide explains how to build and run the Grocery PWA Platform using Docker.
 ./docker-build.sh
 
 # Run the container
-docker run -p 3000:3000 --env-file .env.local grocery-pwa-platform:latest
+docker run -p 3000:3000 --env-file .env.local marketplace-pwa-platform:latest
 ```
 
 ### Option 2: Using Docker Compose
@@ -45,7 +45,7 @@ docker build \
   --build-arg SUPABASE_SERVICE_ROLE_KEY="your_key" \
   --build-arg NEXT_PUBLIC_APP_URL="http://localhost:3000" \
   --build-arg NEXT_PUBLIC_DEFAULT_LOCALE="ar" \
-  -t grocery-pwa-platform:latest \
+  -t marketplace-pwa-platform:latest \
   .
 
 # Run the container
@@ -53,7 +53,7 @@ docker run -p 3000:3000 \
   -e NEXT_PUBLIC_SUPABASE_URL="http://localhost:54321" \
   -e NEXT_PUBLIC_SUPABASE_ANON_KEY="your_key" \
   -e SUPABASE_SERVICE_ROLE_KEY="your_key" \
-  grocery-pwa-platform:latest
+  marketplace-pwa-platform:latest
 ```
 
 ## Docker Architecture
@@ -184,7 +184,7 @@ docker build \
   --build-arg NEXT_PUBLIC_SUPABASE_URL="https://your-project.supabase.co" \
   --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY="your_production_key" \
   --build-arg NEXT_PUBLIC_APP_URL="https://yourdomain.com" \
-  -t grocery-pwa-platform:production \
+  -t marketplace-pwa-platform:production \
   .
 ```
 
@@ -204,7 +204,7 @@ docker stop <container-id>
 docker rm <container-id>
 
 # Remove image
-docker rmi grocery-pwa-platform:latest
+docker rmi marketplace-pwa-platform:latest
 
 # Clean up everything
 docker system prune -a

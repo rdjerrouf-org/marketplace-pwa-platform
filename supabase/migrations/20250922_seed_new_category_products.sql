@@ -18,7 +18,7 @@ DECLARE
     cat_pet UUID;
 BEGIN
     -- Get tenant and category IDs
-    SELECT id INTO tenant_uuid FROM tenants WHERE slug = 'ahmed-grocery' LIMIT 1;
+    SELECT id INTO tenant_uuid FROM tenants WHERE slug = 'ahmed-store' LIMIT 1;
     
     IF tenant_uuid IS NOT NULL THEN
         -- Get category IDs

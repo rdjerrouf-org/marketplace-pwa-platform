@@ -20,7 +20,7 @@
 ### 3. Homepage Redirect Loop ✅
 - **Problem**: Single tenant causing automatic redirect, preventing homepage display
 - **Solution**: Created second tenant "Carrefour Alger" using Node.js script with Supabase client
-- **Result**: Homepage now displays tenant selection with both Ahmed Grocery and Carrefour Alger
+- **Result**: Homepage now displays tenant selection with both Ahmed Store and Carrefour Alger
 
 ### 4. Development Environment Setup ✅
 - **Problem**: Docker/Supabase stack not running properly
@@ -31,7 +31,7 @@
 
 ### Multi-Tenant Platform
 - ✅ **Homepage**: Displays both tenants with proper branding and multi-language names
-- ✅ **Ahmed Grocery Store**: Accessible at `/stores/ahmed-grocery` (Green theme, بقالة أحمد)
+- ✅ **Ahmed Store**: Accessible at `/stores/ahmed-store` (Green theme, متجر أحمد)
 - ✅ **Carrefour Alger**: Accessible at `/stores/carrefour-alger` (Red theme, كارفور الجزائر)
 - ✅ **Tenant Isolation**: Each store operates independently with proper URL routing
 
@@ -56,7 +56,7 @@
 ### Database Status
 ```sql
 -- Confirmed working tenants:
-1. ahmed-grocery (Ahmed Grocery Store, بقالة أحمد)
+1. ahmed-store (Ahmed Store, متجر أحمد)
 2. carrefour-alger (Carrefour Alger, كارفور الجزائر)
 ```
 

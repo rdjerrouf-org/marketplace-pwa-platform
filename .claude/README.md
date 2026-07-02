@@ -1,6 +1,6 @@
 # .claude/ - AI Assistant Context Files
 
-This folder contains context files optimized for AI assistant (Claude) work on the Grocery PWA Platform project.
+This folder contains context files optimized for AI assistant (Claude) work on the Marketplace PWA Platform project.
 
 **→ For human-readable project documentation, see [../docs/README.md](../docs/README.md)**
 

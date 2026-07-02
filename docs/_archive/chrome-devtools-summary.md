@@ -18,7 +18,7 @@
 start "" "C:\Program Files\Google\Chrome\Application\chrome.exe" \
   --remote-debugging-port=9222 \
   --user-data-dir="%TEMP%\chrome-debug-session" \
-  http://localhost:3005/stores/ahmed-grocery/auth/signup
+  http://localhost:3005/stores/ahmed-store/auth/signup
 ```
 
 **What this does:**
@@ -36,8 +36,8 @@ curl http://localhost:9222/json
 ```json
 [{
   "id": "7DA5A42AB2EA4A1776A02EED814D78EA",
-  "title": "Grocery PWA Platform",
-  "url": "http://localhost:3005/stores/ahmed-grocery/auth/signup",
+  "title": "Marketplace PWA Platform",
+  "url": "http://localhost:3005/stores/ahmed-store/auth/signup",
   "webSocketDebuggerUrl": "ws://localhost:9222/devtools/page/..."
 }]
 ```
@@ -127,7 +127,7 @@ async function testSignup() {
 
   // Navigate
   await Page.navigate({
-    url: 'http://localhost:3005/stores/ahmed-grocery/auth/signup'
+    url: 'http://localhost:3005/stores/ahmed-store/auth/signup'
   });
   await Page.loadEventFired();
 

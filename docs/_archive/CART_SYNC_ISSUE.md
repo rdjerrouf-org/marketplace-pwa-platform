@@ -32,7 +32,7 @@ node scripts/seed-test-cart.js
 
 ### Option 2: Manual SQL
 ```bash
-docker exec supabase_db_grocery-pwa-platform psql -U postgres -d postgres -c \
+docker exec supabase_db_marketplace-pwa-platform psql -U postgres -d postgres -c \
   "INSERT INTO cart_items (user_id, tenant_id, product_id, quantity) 
    VALUES ('USER_ID', 'TENANT_ID', 'PRODUCT_ID', QUANTITY)
    ON CONFLICT (user_id, product_id, tenant_id) 

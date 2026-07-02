@@ -43,11 +43,28 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // Handle global admin routes
-  if (path.startsWith('/admin') && !path.includes('/stores/')) {
-    // TODO: Add global admin authentication
-    // For now, allow access to global admin panel
-    console.log('Global admin access granted')
+  // Handle global (platform-owner) admin routes.
+  // Only authenticated users whose email is listed in ADMIN_EMAILS may enter /admin.
+  // NOTE: this must match ALL /admin/* paths — including /admin/stores/* (the global
+  // admin's own store management). Store-admin routes live under /stores/[slug]/admin
+  // and are handled separately below, so there is no overlap.
+  if (path.startsWith('/admin')) {
+    const session = await getSession(request, response)
+
+    // Parse the allow-list once (comma-separated, case-insensitive, trimmed)
+    const adminEmails = (process.env.ADMIN_EMAILS ?? '')
+      .split(',')
+      .map((e) => e.trim().toLowerCase())
+      .filter(Boolean)
+
+    const userEmail = session?.user?.email?.toLowerCase() ?? null
+    const isPlatformAdmin = !!userEmail && adminEmails.includes(userEmail)
+
+    if (!isPlatformAdmin) {
+      // Not a platform admin — send home rather than reveal the admin panel exists
+      console.log('🔴 Middleware: blocked non-admin /admin access:', userEmail ?? '(anonymous)')
+      return NextResponse.redirect(new URL('/', request.url))
+    }
   }
 
   // Handle store admin routes

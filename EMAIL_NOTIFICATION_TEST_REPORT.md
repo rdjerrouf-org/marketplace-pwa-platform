@@ -26,8 +26,8 @@ The email payment notification system has been **fully implemented and tested**.
 
 ```bash
 EMAIL_PROVIDER=log                              # Development mode
-EMAIL_FROM=noreply@grocery-platform.local
-EMAIL_FROM_NAME=Grocery Platform
+EMAIL_FROM=noreply@store-platform.local
+EMAIL_FROM_NAME=Marketplace Platform
 ```
 
 **Result**: Configuration correctly set for development mode (emails logged to console)
@@ -117,7 +117,7 @@ Order Number: ORD-20251219-002
 Customer: Failed Payment Customer
 Email: failed@example.com
 Amount: 2150 DZD
-Tenant: Ahmed Grocery Store (ahmed-grocery)
+Tenant: Ahmed Store (ahmed-store)
 ```
 
 ---
@@ -187,7 +187,7 @@ Tenant: Ahmed Grocery Store (ahmed-grocery)
 ```
 📧 ========== EMAIL (DEV MODE) ==========
 📧 To: customer@example.com
-📧 From: Grocery Platform <noreply@grocery-platform.local>
+📧 From: Marketplace Platform <noreply@store-platform.local>
 📧 Subject: ✓ Paiement confirmé - Commande ORD-001
 📧 Text Preview:
 Paiement réussi !

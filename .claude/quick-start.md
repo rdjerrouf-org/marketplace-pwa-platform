@@ -4,7 +4,7 @@
 
 ### ✅ What's Working Right Now:
 - **Homepage**: Multi-tenant selection at `http://localhost:3000`
-- **Ahmed Grocery**: Store page at `http://localhost:3000/stores/ahmed-grocery`
+- **Ahmed Store**: Store page at `http://localhost:3000/stores/ahmed-store`
 - **Carrefour Alger**: Store page at `http://localhost:3000/stores/carrefour-alger`
 - **Admin Panel**: Tenant management at `http://localhost:3000/admin`
 
@@ -116,10 +116,10 @@ pnpm lint                  # Check code quality
 
 ## 🗃️ Current Tenant Data
 
-### Ahmed Grocery:
-- Slug: `ahmed-grocery`
-- Name: "Ahmed Grocery Store"
-- Arabic: "بقالة أحمد"
+### Ahmed Store:
+- Slug: `ahmed-store`
+- Name: "Ahmed Store"
+- Arabic: "متجر أحمد"
 - Color: #10B981 (green)
 
 ### Carrefour Alger:

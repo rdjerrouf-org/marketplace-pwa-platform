@@ -25,9 +25,9 @@
 
 ### 3. Database Validation ✅
 - **Status**: READY
-- **Test Store**: ahmed-grocery
+- **Test Store**: ahmed-store
 - **Products**: 12 products available
-- **Store Admin**: admin@ahmed-grocery.com (owner role)
+- **Store Admin**: admin@ahmed-store.com (owner role)
 - **Permissions**: products = true ✅
 
 ---
@@ -36,8 +36,8 @@
 
 ### Stores
 ```
-slug: ahmed-grocery
-name: Ahmed Grocery Store
+slug: ahmed-store
+name: Ahmed Store
 products: 12
 status: active
 ```
@@ -51,7 +51,7 @@ status: active
 
 ### Store Admin
 ```
-email: admin@ahmed-grocery.com
+email: admin@ahmed-store.com
 role: owner
 permissions: {
   products: true,
@@ -59,7 +59,7 @@ permissions: {
   customers: true,
   settings: false
 }
-store: ahmed-grocery
+store: ahmed-store
 ```
 
 ---
@@ -68,19 +68,19 @@ store: ahmed-grocery
 
 ### Test Environment
 - **Dev Server**: http://localhost:3000
-- **Store URL**: http://localhost:3000/stores/ahmed-grocery
-- **Admin URL**: http://localhost:3000/stores/ahmed-grocery/admin
+- **Store URL**: http://localhost:3000/stores/ahmed-store
+- **Admin URL**: http://localhost:3000/stores/ahmed-store/admin
 
 ### Prerequisites
 1. [ ] Ensure Supabase is running (`supabase status`)
 2. [ ] Ensure dev server is running (`npm run dev`)
-3. [ ] Sign in as store admin (admin@ahmed-grocery.com)
+3. [ ] Sign in as store admin (admin@ahmed-store.com)
 
 ---
 
 ## Test 1: Add New Product Page
 
-**URL**: `/stores/ahmed-grocery/admin/products/new?locale=ar`
+**URL**: `/stores/ahmed-store/admin/products/new?locale=ar`
 
 ### Test Steps:
 1. [ ] Navigate to products list
@@ -109,7 +109,7 @@ store: ahmed-grocery
 - ✅ Image upload works
 - ✅ Form validation works (required fields)
 - ✅ Submit creates product
-- ✅ Redirects to `/stores/ahmed-grocery/admin/products`
+- ✅ Redirects to `/stores/ahmed-store/admin/products`
 - ✅ Success message shown
 - ✅ Product visible in list
 
@@ -123,7 +123,7 @@ store: ahmed-grocery
 
 ## Test 2: Edit Product Page
 
-**URL**: `/stores/ahmed-grocery/admin/products/[id]/edit?locale=ar`
+**URL**: `/stores/ahmed-store/admin/products/[id]/edit?locale=ar`
 
 ### Test Steps:
 1. [ ] From products list, click "تعديل" (Edit) on any product
@@ -159,7 +159,7 @@ store: ahmed-grocery
 
 ## Test 3: View Product Page
 
-**URL**: `/stores/ahmed-grocery/admin/products/[id]?locale=ar`
+**URL**: `/stores/ahmed-store/admin/products/[id]?locale=ar`
 
 ### Test Steps:
 1. [ ] From products list, click "عرض" (View) on any product
@@ -252,7 +252,7 @@ store: ahmed-grocery
 3. [ ] After signin, should redirect back to original page
 
 ### Test Authorization:
-1. [ ] Try accessing ahmed-grocery admin as non-admin user
+1. [ ] Try accessing ahmed-store admin as non-admin user
 2. [ ] Should redirect to store homepage
 
 ### Test Permissions:
@@ -264,7 +264,7 @@ store: ahmed-grocery
 6. [ ] Edit/View buttons should be hidden
 
 ### Test Tenant Isolation:
-1. [ ] Sign in as admin for ahmed-grocery
+1. [ ] Sign in as admin for ahmed-store
 2. [ ] Try editing product from different store
 3. [ ] Should get 404 or redirect
 
@@ -370,10 +370,10 @@ supabase start
 npm run dev
 
 # 3. Navigate to store admin (in browser)
-# http://localhost:3000/stores/ahmed-grocery/admin/products
+# http://localhost:3000/stores/ahmed-store/admin/products
 
 # 4. Sign in as admin
-# Email: admin@ahmed-grocery.com
+# Email: admin@ahmed-store.com
 # (Check Inbucket for password or use existing account)
 
 # 5. Test each page:

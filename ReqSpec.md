@@ -1,10 +1,10 @@
-Multi-Tenant Supermarket Platform - Requirements Specification
+Multi-Tenant Marketplace Platform - Requirements Specification
 1. Executive Summary
 1.1 Project Overview
-Development of a multi-tenant SaaS platform enabling multiple supermarkets to operate independent online stores through a single codebase infrastructure. The platform will serve web browsers (desktop/mobile) initially, with native mobile apps following after market validation.
+Development of a multi-tenant SaaS platform enabling multiple stores to operate independent online stores through a single codebase infrastructure. The platform will serve web browsers (desktop/mobile) initially, with native mobile apps following after market validation.
 1.2 Core Objectives
 
-Scalability: Support 1-100+ supermarket tenants on shared infrastructure
+Scalability: Support 1-100+ store tenants on shared infrastructure
 Maintainability: Single codebase serving all tenants with configuration-based customization
 Cost-efficiency: Minimize operational costs through resource sharing and automation
 Market-fit: Algeria-specific payment methods and user experience

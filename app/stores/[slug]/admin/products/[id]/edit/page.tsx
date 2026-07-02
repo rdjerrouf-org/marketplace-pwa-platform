@@ -26,7 +26,7 @@ import { ArrowLeft } from 'lucide-react'
 
 interface EditProductPageProps {
   params: Promise<{
-    slug: string  // Store slug from URL (e.g., 'ahmed-grocery')
+    slug: string  // Store slug from URL (e.g., 'ahmed-store')
     id: string    // Product ID from URL
   }>
   searchParams: Promise<{

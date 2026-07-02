@@ -1,4 +1,5 @@
 import { createServerClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { AdminLayout } from '@/components/admin/AdminLayout'
@@ -8,18 +9,54 @@ import Link from 'next/link'
 async function createTenant(formData: FormData) {
   'use server'
 
-  const supabase = await createServerClient()
+  // --- Defense in depth: verify the caller is a platform admin ---
+  // Middleware already guards the /admin route, but server actions can be invoked
+  // directly, so we re-check the authenticated user's email against ADMIN_EMAILS.
+  const authClient = await createServerClient()
+  const { data: { user } } = await authClient.auth.getUser()
+  const adminEmails = (process.env.ADMIN_EMAILS ?? '')
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean)
+  const email = user?.email?.toLowerCase()
+  if (!email || !adminEmails.includes(email)) {
+    return { success: false, error: 'Not authorized to create stores.' }
+  }
+
+  // --- Validate the slug (used in URLs and tenant lookups) ---
+  const slug = (formData.get('slug') as string)?.trim().toLowerCase()
+  if (!slug || !/^[a-z0-9-]+$/.test(slug)) {
+    return {
+      success: false,
+      error: 'Invalid slug. Use lowercase letters, numbers, and hyphens only.',
+    }
+  }
 
   const tenantData = {
-    slug: formData.get('slug') as string,
+    slug,
     name: formData.get('name') as string,
     name_fr: formData.get('name_fr') as string,
     name_ar: formData.get('name_ar') as string,
-    primary_color: formData.get('primary_color') as string || '#10B981',
-    delivery_fee: parseFloat(formData.get('delivery_fee') as string) || 200,
-    minimum_order: parseFloat(formData.get('minimum_order') as string) || 1000,
+    primary_color: (formData.get('primary_color') as string) || '#10B981',
+    // Prices are whole Algerian Dinars — no decimals anywhere in the platform
+    delivery_fee: parseInt(formData.get('delivery_fee') as string, 10) || 200,
+    minimum_order: parseInt(formData.get('minimum_order') as string, 10) || 1000,
     currency: 'DZD',
-    is_active: true
+    is_active: true,
+  }
+
+  // Tenant INSERT is service-role only per RLS migration 20260512000001
+  // (platform-only operation), so use the service-role admin client.
+  const supabase = createAdminClient()
+
+  // Friendly duplicate-slug check before insert (slug has a UNIQUE constraint)
+  const { data: existing } = await supabase
+    .from('tenants')
+    .select('id')
+    .eq('slug', slug)
+    .maybeSingle()
+  if (existing) {
+    return { success: false, error: `A store with slug "${slug}" already exists.` }
   }
 
   const { error } = await supabase

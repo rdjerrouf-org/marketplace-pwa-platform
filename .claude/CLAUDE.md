@@ -9,7 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ### Development
 ```bash
 npm run dev          # Next.js 15 + Turbopack dev server
-npm run build        # Production build
+npm run build        # Production build (Turbopack)
 npm run lint         # ESLint
 ```
 
@@ -50,7 +50,7 @@ ngrok http 3000                     # Expose local server
 **Stack**: Next.js 15 (App Router + Turbopack), React 19, TypeScript, Supabase (PostgreSQL 17), Tailwind CSS 3, next-intl, React Query, Zustand, Zod + react-hook-form
 
 ### SaaS Multi-Tenant Model
-Grocery store owners in Algeria lease this platform. Each store is a **tenant** isolated by URL slug (`/stores/[slug]`). Key aspects:
+Store owners in Algeria lease this platform. Each store is a **tenant** isolated by URL slug (`/stores/[slug]`). Key aspects:
 - Tenant isolation via Supabase RLS — every table is tenant-scoped
 - **Global admin** (`/admin`): platform owner managing all stores, store creation, platform analytics, financial reporting
 - **Store admin** (`/stores/[slug]/admin`): per-store management (products, inventory, orders, categories, delivery zones, settings, customers, promotions, staff, analytics)
@@ -97,7 +97,7 @@ Key files: `lib/utils/cart-sync.ts`, `components/shop/CartSyncHandler.tsx`, `app
 
 ## Database Schema
 
-**31 migration files** in `supabase/migrations/`. Schema is stable — avoid new tables unless essential.
+**29 migration files** in `supabase/migrations/`. Schema is stable — avoid new tables unless essential.
 
 **Core tables** (all have RLS):
 - `tenants` — store info, branding, Chargily payment config (encrypted keys)

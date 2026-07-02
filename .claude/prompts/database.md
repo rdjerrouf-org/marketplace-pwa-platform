@@ -27,7 +27,7 @@ Use this prompt for database-related tasks, schema design, and query optimizatio
 ## Examples
 
 ### Order Management Schema
-**Database Task**: Design complete order management system for multi-tenant grocery platform
+**Database Task**: Design complete order management system for multi-tenant marketplace platform
 
 **Requirements**:
 - Support multiple order statuses (pending, confirmed, preparing, delivered, cancelled)

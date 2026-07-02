@@ -22,10 +22,10 @@ export default async function HomePage() {
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="text-center">
           <h1 className="text-4xl font-bold text-gray-900 mb-4">
-            Grocery Platform
+            Marketplace Platform
           </h1>
           <p className="text-gray-600 mb-8">
-            Multi-tenant Grocery PWA Platform
+            Multi-tenant Marketplace PWA Platform
           </p>
           <p className="text-gray-500">
             No stores are currently available.
@@ -40,13 +40,13 @@ export default async function HomePage() {
       <div className="max-w-6xl mx-auto px-4 py-12">
         <div className="text-center mb-12">
           <h1 className="text-5xl font-bold text-gray-900 mb-4">
-            Multi-Tenant Grocery Platform
+            Multi-Tenant Marketplace Platform
           </h1>
           <p className="text-xl text-gray-600 mb-2">
-            منصة البقالة متعددة المستأجرين
+            منصة السوق متعددة المستأجرين
           </p>
           <p className="text-lg text-gray-500">
-            Choose your local grocery store
+            Choose your local store
           </p>
         </div>
 
@@ -54,17 +54,17 @@ export default async function HomePage() {
         <div className="bg-white rounded-lg shadow-md p-8 mb-12">
           <h2 className="text-2xl font-bold text-gray-900 text-center mb-6">Demo Store</h2>
           <div className="text-center">
-            <p className="text-lg text-gray-700 mb-4">Ahmed Grocery Store</p>
+            <p className="text-lg text-gray-700 mb-4">Ahmed Store</p>
             <p className="text-gray-600 mb-6">Experience our platform with this demo store</p>
             <div className="flex justify-center gap-4">
               <Link
-                href="/stores/ahmed-grocery?locale=fr"
+                href="/stores/ahmed-store?locale=fr"
                 className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
               >
                 View in French
               </Link>
               <Link
-                href="/stores/ahmed-grocery?locale=ar"
+                href="/stores/ahmed-store?locale=ar"
                 className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
               >
                 View in Arabic
@@ -77,7 +77,7 @@ export default async function HomePage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
           <div className="text-center">
             <h3 className="text-xl font-bold text-gray-900 mb-3">Multi-Tenant</h3>
-            <p className="text-gray-600">Support multiple independent grocery stores with isolated data</p>
+            <p className="text-gray-600">Support multiple independent stores with isolated data</p>
           </div>
           <div className="text-center">
             <h3 className="text-xl font-bold text-gray-900 mb-3">Bilingual</h3>

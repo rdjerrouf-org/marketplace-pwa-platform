@@ -342,7 +342,7 @@ Estimated page load: **< 2 seconds** for typical store with:
 
 Store admin navigates to analytics:
 ```
-1. Visit: /stores/ahmed-grocery/admin/analytics
+1. Visit: /stores/ahmed-store/admin/analytics
 2. See last 30 days by default
 3. View KPIs at top (revenue, orders, customers)
 4. Scroll down to see sales chart

@@ -158,8 +158,8 @@ export function StoreLayout({ children, tenant, categories = [], locale = 'fr' }
           <div className={`mt-6 pt-6 border-t text-center text-sm text-gray-500 ${isRTL ? 'text-right' : 'text-left'}`}>
             <p>
               {locale === 'ar'
-                ? 'مدعوم بواسطة منصة البقالة متعددة المستأجرين'
-                : 'Propulsé par la plateforme d\'épicerie multi-tenant'
+                ? 'مدعوم بواسطة منصة السوق متعددة المستأجرين'
+                : 'Propulsé par la plateforme de vente multi-tenant'
               }
             </p>
           </div>

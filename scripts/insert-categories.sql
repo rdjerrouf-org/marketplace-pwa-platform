@@ -1,5 +1,5 @@
 -- Manual insertion of new categories (run after seed.sql)
--- This will add all the new categories to the existing Ahmed Grocery store
+-- This will add all the new categories to the existing Ahmed Store store
 
 INSERT INTO categories (tenant_id, name, name_ar, name_fr, slug, display_order, is_active)
 SELECT 
@@ -26,5 +26,5 @@ CROSS JOIN (
         ('Baby Products', 'منتجات أطفال', 'Produits bébé', 'baby-products', 15),
         ('Pet Supplies', 'مستلزمات حيوانات أليفة', 'Produits pour animaux', 'pet-supplies', 16)
 ) AS cat(name, name_ar, name_fr, slug, display_order)
-WHERE t.slug = 'ahmed-grocery'
+WHERE t.slug = 'ahmed-store'
 ON CONFLICT (tenant_id, slug) DO NOTHING;

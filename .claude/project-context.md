@@ -1,7 +1,7 @@
-# Multi-Tenant Supermarket Platform - STATUS UPDATE 2025-09-18
+# Multi-Tenant Marketplace Platform - STATUS UPDATE 2025-09-18
 
 ## Project Overview
-Building a multi-tenant SaaS platform for Algerian supermarkets using Next.js 15 (with Turbopack) and Supabase as a Backend-as-a-Service (BaaS).
+Building a multi-tenant SaaS platform for Algerian stores using Next.js 15 (with Turbopack) and Supabase as a Backend-as-a-Service (BaaS).
 
 ## ✅ CURRENT STATUS: FOUNDATION COMPLETE, READY FOR FEATURES
 **All development environment issues resolved and multi-tenant architecture working!**
@@ -15,7 +15,7 @@ Building a multi-tenant SaaS platform for Algerian supermarkets using Next.js 15
 
 ## Business Context
 - **Market**: Algeria-specific e-commerce
-- **Target**: 1-100+ supermarket tenants
+- **Target**: 1-100+ store tenants
 - **Users**: Arabic/French speaking customers
 - **Payments**: EDAHABIA (16M+ users) and CIB cards via Chargily
 
@@ -28,7 +28,7 @@ Building a multi-tenant SaaS platform for Algerian supermarkets using Next.js 15
 - **Edge Functions**: For payment webhooks and complex logic
 
 ## ✅ Architecture Working - Success Metrics Achieved:
-- ✅ **Multi-tenant Platform**: Two stores (Ahmed Grocery, Carrefour Alger) working independently
+- ✅ **Multi-tenant Platform**: Two stores (Ahmed Store, Carrefour Alger) working independently
 - ✅ **Page Performance**: Development server running smoothly with Turbopack
 - ✅ **Admin Interface**: Tenant management working at localhost:3000/admin
 - ✅ **Internationalization**: Arabic (RTL) and French text rendering correctly

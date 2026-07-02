@@ -1,6 +1,6 @@
--- Insert test grocery stores
+-- Insert test stores
 INSERT INTO tenants (slug, name, name_ar, name_fr, contact_phone, address) VALUES
-('ahmed-grocery', 'Ahmed Grocery Store', 'بقالة أحمد', 'Épicerie Ahmed', '0555123456', '123 Rue de la Liberté, Alger'),
+('ahmed-store', 'Ahmed Store', 'متجر أحمد', 'Boutique Ahmed', '0555123456', '123 Rue de la Liberté, Alger'),
 ('carrefour', 'Carrefour', 'كارفور', 'Carrefour', '0555789012', '456 Avenue Mohamed V, Oran');
 
 -- Get the tenant ID for reference
@@ -8,9 +8,9 @@ DO $$
 DECLARE
     tenant_uuid UUID;
 BEGIN
-    SELECT id INTO tenant_uuid FROM tenants WHERE slug = 'ahmed-grocery';
+    SELECT id INTO tenant_uuid FROM tenants WHERE slug = 'ahmed-store';
     
-    -- Insert grocery categories
+    -- Insert product categories
     INSERT INTO categories (tenant_id, name, name_ar, name_fr, slug) VALUES
     (tenant_uuid, 'Dairy & Eggs', 'ألبان وبيض', 'Produits laitiers et œufs', 'dairy-eggs'),
     (tenant_uuid, 'Fruits & Vegetables', 'فواكه وخضروات', 'Fruits et légumes', 'fruits-vegetables'),

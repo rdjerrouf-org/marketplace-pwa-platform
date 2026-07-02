@@ -67,7 +67,7 @@ function formatCurrency(amount: number): string {
  * @example
  * <CustomersList
  *   customers={customersArray}
- *   storeSlug="ahmed-grocery"
+ *   storeSlug="ahmed-store"
  *   locale="ar"
  *   currentSearch=""
  *   currentSegment="all"

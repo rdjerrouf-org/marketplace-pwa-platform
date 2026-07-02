@@ -1,4 +1,4 @@
--- Enable RLS and create policies for grocery PWA platform
+-- Enable RLS and create policies for marketplace PWA platform
 -- This migration secures the database with proper tenant isolation
 
 -- Enable RLS on all public tables

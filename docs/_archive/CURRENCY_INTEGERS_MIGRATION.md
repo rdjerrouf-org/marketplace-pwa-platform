@@ -181,8 +181,8 @@ const total = price * quantity  // Simple integer multiplication
 ### 1. Check Database
 ```bash
 # Verify column types are INTEGER
-docker exec supabase_db_grocery-pwa-platform psql -U postgres -d postgres -c "\d products"
-docker exec supabase_db_grocery-pwa-platform psql -U postgres -d postgres -c "\d orders"
+docker exec supabase_db_marketplace-pwa-platform psql -U postgres -d postgres -c "\d products"
+docker exec supabase_db_marketplace-pwa-platform psql -U postgres -d postgres -c "\d orders"
 ```
 
 Expected output:
@@ -194,7 +194,7 @@ total      | integer  | -- ✅
 ### 2. Check Existing Data
 ```bash
 # Make sure no decimals remain
-docker exec supabase_db_grocery-pwa-platform psql -U postgres -d postgres -c "SELECT price FROM products LIMIT 5;"
+docker exec supabase_db_marketplace-pwa-platform psql -U postgres -d postgres -c "SELECT price FROM products LIMIT 5;"
 ```
 
 Expected output:

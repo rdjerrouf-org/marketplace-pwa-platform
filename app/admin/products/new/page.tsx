@@ -38,7 +38,7 @@ export default async function NewProductPage() {
             </Link>
           </div>
           <h1 className="text-3xl font-bold text-gray-900 mt-4">Add New Product</h1>
-          <p className="mt-2 text-gray-600">Create a new product for your grocery store</p>
+          <p className="mt-2 text-gray-600">Create a new product for your store</p>
         </div>
 
         {/* Form */}

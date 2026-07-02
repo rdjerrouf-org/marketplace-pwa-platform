@@ -139,7 +139,7 @@ psql postgresql://postgres:postgres@127.0.0.1:54322/postgres
 # Check tenant configuration
 SELECT slug, chargily_enabled, chargily_mode
 FROM tenants
-WHERE slug = 'ahmed-grocery';
+WHERE slug = 'ahmed-store';
 
 # Check recent orders
 SELECT order_number, status, payment_method, total
@@ -427,7 +427,7 @@ npm run dev
 ```
 
 ### Phase 3: Real Payment Test (10 minutes)
-1. Visit http://localhost:3000/stores/ahmed-grocery
+1. Visit http://localhost:3000/stores/ahmed-store
 2. Add products to cart (min 500 DZD)
 3. Proceed to checkout
 4. Fill customer details
@@ -500,9 +500,9 @@ curl -X POST http://localhost:3000/api/webhooks/chargily \
 
 ### Test Fails: "Tenant not found"
 ```bash
-# Check if ahmed-grocery exists
+# Check if ahmed-store exists
 psql postgresql://postgres:postgres@127.0.0.1:54322/postgres
-SELECT * FROM tenants WHERE slug = 'ahmed-grocery';
+SELECT * FROM tenants WHERE slug = 'ahmed-store';
 
 # If missing, run seed data
 supabase db reset

@@ -125,7 +125,7 @@ User Flow (AFTER FIX):
 
 2. **Navigate to store**:
    ```
-   http://localhost:3000/stores/ahmed-grocery
+   http://localhost:3000/stores/ahmed-store
    ```
 
 3. **Add products to cart** (while NOT logged in):
@@ -202,5 +202,5 @@ Potential enhancements (not needed for MVP):
 
 **Status**: ✅ Complete and tested
 **Implementation Date**: December 18, 2024
-**Tested With**: user1@example.com / password123 on ahmed-grocery store
+**Tested With**: user1@example.com / password123 on the ahmed-store tenant
 **Build Status**: ✅ Passing (Next.js 15.5.0 with Turbopack)

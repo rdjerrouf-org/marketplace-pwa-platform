@@ -255,19 +255,19 @@ Application-level authorization provides additional security beyond RLS.
 
 ### Test Environment
 - **Dev Server**: http://localhost:3000
-- **Settings URL**: http://localhost:3000/stores/ahmed-grocery/admin/settings?locale=ar
-- **Test Admin**: admin@ahmed-grocery.com (owner role)
+- **Settings URL**: http://localhost:3000/stores/ahmed-store/admin/settings?locale=ar
+- **Test Admin**: admin@ahmed-store.com (owner role)
 
 ### Prerequisites
 1. [ ] Ensure Supabase is running (`supabase status`)
 2. [ ] Ensure dev server is running (`npm run dev`)
-3. [ ] Sign in as store admin (admin@ahmed-grocery.com)
+3. [ ] Sign in as store admin (admin@ahmed-store.com)
 
 ---
 
 ## Test 1: Access Store Settings
 
-**URL**: `/stores/ahmed-grocery/admin/settings?locale=ar`
+**URL**: `/stores/ahmed-store/admin/settings?locale=ar`
 
 ### Test Steps:
 1. [ ] Navigate to settings page via admin sidebar
@@ -291,7 +291,7 @@ Application-level authorization provides additional security beyond RLS.
 
 ## Test 2: Update General Settings
 
-**URL**: `/stores/ahmed-grocery/admin/settings?locale=ar`
+**URL**: `/stores/ahmed-store/admin/settings?locale=ar`
 
 ### Test Steps:
 1. [ ] Update store name (primary)
@@ -313,7 +313,7 @@ Application-level authorization provides additional security beyond RLS.
 
 ## Test 3: Update Contact Information
 
-**URL**: `/stores/ahmed-grocery/admin/settings?locale=ar`
+**URL**: `/stores/ahmed-store/admin/settings?locale=ar`
 
 ### Test Steps:
 1. [ ] Update phone number (e.g., 0555123456)
@@ -333,7 +333,7 @@ Application-level authorization provides additional security beyond RLS.
 
 ## Test 4: Update Branding
 
-**URL**: `/stores/ahmed-grocery/admin/settings?locale=ar`
+**URL**: `/stores/ahmed-store/admin/settings?locale=ar`
 
 ### Test Steps:
 1. [ ] Click primary color picker
@@ -360,7 +360,7 @@ Application-level authorization provides additional security beyond RLS.
 
 ## Test 5: Update Business Settings
 
-**URL**: `/stores/ahmed-grocery/admin/settings?locale=ar`
+**URL**: `/stores/ahmed-store/admin/settings?locale=ar`
 
 ### Test Steps:
 1. [ ] Update minimum order (e.g., 1500 DZD)
@@ -383,7 +383,7 @@ Application-level authorization provides additional security beyond RLS.
 ## Test 6: Permission-Based Access
 
 ### Test with Settings Permission:
-1. [ ] Sign in as admin@ahmed-grocery.com (owner)
+1. [ ] Sign in as admin@ahmed-store.com (owner)
 2. [ ] Navigate to settings page
 3. [ ] Verify can access and edit
 4. [ ] Make changes
@@ -392,7 +392,7 @@ Application-level authorization provides additional security beyond RLS.
 ### Test without Settings Permission:
 1. [ ] Create store admin with `settings: false`
 2. [ ] Sign in as that user
-3. [ ] Try to access `/stores/ahmed-grocery/admin/settings`
+3. [ ] Try to access `/stores/ahmed-store/admin/settings`
 4. [ ] Verify redirect to dashboard
 5. [ ] Verify settings link not clickable/visible (if implemented)
 
@@ -596,10 +596,10 @@ supabase start
 npm run dev
 
 # 3. Navigate to settings (in browser)
-# http://localhost:3000/stores/ahmed-grocery/admin/settings?locale=ar
+# http://localhost:3000/stores/ahmed-store/admin/settings?locale=ar
 
 # 4. Sign in as admin
-# Email: admin@ahmed-grocery.com
+# Email: admin@ahmed-store.com
 
 # 5. Test settings updates:
 # - Change store name

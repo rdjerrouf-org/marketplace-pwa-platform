@@ -1,12 +1,12 @@
--- Add new grocery categories with French and Arabic translations
--- Migration: Add comprehensive category list for Algerian grocery stores
+-- Add new product categories with French and Arabic translations
+-- Migration: Add comprehensive category list for Algerian stores
 
 DO $$
 DECLARE
     tenant_uuid UUID;
 BEGIN
-    -- Get the Ahmed Grocery tenant ID
-    SELECT id INTO tenant_uuid FROM tenants WHERE slug = 'ahmed-grocery' LIMIT 1;
+    -- Get the Ahmed Store tenant ID
+    SELECT id INTO tenant_uuid FROM tenants WHERE slug = 'ahmed-store' LIMIT 1;
     
     -- Only proceed if tenant exists
     IF tenant_uuid IS NOT NULL THEN

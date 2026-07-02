@@ -6,7 +6,7 @@
 - Provide the software/platform
 - Do NOT touch customer payments
 - Charge store owners separately (outside the app)
-- First online grocery platform in Algeria 🇩🇿
+- First online marketplace platform in Algeria 🇩🇿
 
 **Store Owners:**
 - Register their own Chargily accounts
@@ -26,13 +26,13 @@
 ```
 ┌──────────────────────────────────────────────────────────┐
 │  CUSTOMER                                                │
-│  Orders from "Ahmed's Grocery"                           │
+│  Orders from "Ahmed's Store"                           │
 └────────────────────┬─────────────────────────────────────┘
                      │
                      │ 1. Places order
                      ↓
 ┌──────────────────────────────────────────────────────────┐
-│  YOUR PLATFORM (Grocery PWA)                             │
+│  YOUR PLATFORM (Marketplace PWA)                             │
 │  - Displays products                                     │
 │  - Manages cart & checkout                               │
 │  - Uses Ahmed's Chargily API keys                        │

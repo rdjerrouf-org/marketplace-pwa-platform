@@ -900,7 +900,7 @@ export const ALGERIA_WILAYAS = [
 ### Test Scenario 1: View Delivery Zones Page
 
 **Steps**:
-1. Navigate to `/stores/ahmed-grocery/admin/delivery-zones?locale=ar`
+1. Navigate to `/stores/ahmed-store/admin/delivery-zones?locale=ar`
 2. Ensure you're authenticated as a store admin with `settings: true`
 
 **Expected Results**:
@@ -1047,10 +1047,10 @@ export const ALGERIA_WILAYAS = [
 
 **Steps**:
 1. Sign in as store admin with `settings: false`
-2. Navigate to `/stores/ahmed-grocery/admin/delivery-zones`
+2. Navigate to `/stores/ahmed-store/admin/delivery-zones`
 
 **Expected Results**:
-- ✅ Redirect to `/stores/ahmed-grocery/admin?locale=ar`
+- ✅ Redirect to `/stores/ahmed-store/admin?locale=ar`
 - ✅ No error message shown (silent redirect)
 - ✅ Cannot access page directly via URL
 
@@ -1059,13 +1059,13 @@ export const ALGERIA_WILAYAS = [
 ### Test Scenario 10: Cross-Tenant Isolation
 
 **Steps**:
-1. Sign in as admin for "ahmed-grocery"
-2. Create a delivery zone for ahmed-grocery
+1. Sign in as admin for "ahmed-store"
+2. Create a delivery zone for ahmed-store
 3. Sign out and sign in as admin for "super-market"
 4. Navigate to delivery zones page for super-market
 
 **Expected Results**:
-- ✅ Ahmed-grocery zones NOT visible on super-market page
+- ✅ Ahmed-store zones NOT visible on super-market page
 - ✅ Each tenant sees only their own zones
 - ✅ Cannot edit zones from other tenants (even if you have zone_id)
 - ✅ RLS policies enforce tenant isolation

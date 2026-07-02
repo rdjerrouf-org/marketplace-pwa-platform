@@ -246,7 +246,7 @@ components/admin/
 ### Manual Testing Required
 
 - [ ] **Add New Product**
-  - [ ] Navigate to `/stores/ahmed-grocery/admin/products`
+  - [ ] Navigate to `/stores/ahmed-store/admin/products`
   - [ ] Click "إضافة منتج" (Add Product)
   - [ ] Fill form with test product
   - [ ] Upload product image

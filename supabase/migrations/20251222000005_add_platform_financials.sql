@@ -354,9 +354,9 @@ VALUES
     'Starter',
     'المبتدئ',
     'Débutant',
-    'Perfect for small grocery stores getting started',
+    'Perfect for small stores getting started',
     'مثالي للمتاجر الصغيرة التي تبدأ',
-    'Parfait pour les petites épiceries qui démarrent',
+    'Parfait pour les petites boutiques qui démarrent',
     5000, -- 5,000 DZD/month
     50000, -- 50,000 DZD/year (2 months free)
     100, -- Max 100 products

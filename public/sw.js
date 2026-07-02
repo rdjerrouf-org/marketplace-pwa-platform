@@ -1,7 +1,7 @@
-// Service Worker for Grocery PWA Platform
+// Service Worker for Marketplace PWA Platform
 // Provides offline caching, background sync, and push notifications
 
-const CACHE_NAME = 'grocery-pwa-v1'
+const CACHE_NAME = 'marketplace-pwa-v1'
 const OFFLINE_URL = '/offline'
 
 // Files to cache immediately
@@ -298,7 +298,7 @@ self.addEventListener('push', (event) => {
   }
 
   event.waitUntil(
-    self.registration.showNotification('Grocery PWA', options)
+    self.registration.showNotification('Marketplace PWA', options)
   )
 })
 

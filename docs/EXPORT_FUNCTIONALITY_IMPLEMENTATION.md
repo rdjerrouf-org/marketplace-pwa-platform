@@ -356,7 +356,7 @@ ORD-2024-002,Fatima Benali,fatima@example.com,Processing,Card,3,1800 DZD,Oran,Si
 ```csv
 Product Name,Category,SKU,Price,Stock,Status,Date Added
 زيت زيتون,Huiles,OIL-OLIVE-001,1200 DZD,45,Active,15/11/2024
-سكر أبيض,Épicerie,SUGAR-WHITE-500,150 DZD,120,Active,10/11/2024
+سكر أبيض,Boutique,SUGAR-WHITE-500,150 DZD,120,Active,10/11/2024
 ```
 
 **Status Translation**:

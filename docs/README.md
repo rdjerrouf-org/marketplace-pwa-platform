@@ -1,4 +1,4 @@
-# Grocery PWA Platform - Documentation Hub
+# Marketplace PWA Platform - Documentation Hub
 
 **Status**: 🟢 PRODUCTION READY (85% Complete - Awaiting Chargily Feb 2025)
 **Last Updated**: December 22, 2025
@@ -45,7 +45,7 @@ npm run dev
 ```
 
 ### Test Store
-- URL: `http://localhost:3000/stores/ahmed-grocery`
+- URL: `http://localhost:3000/stores/ahmed-store`
 - Test user: Create via signup flow
 - Minimum order: 500 DZD
 

@@ -24,7 +24,7 @@ import { ArrowLeft } from 'lucide-react'
 
 interface NewProductPageProps {
   params: Promise<{
-    slug: string  // Store slug from URL (e.g., 'ahmed-grocery')
+    slug: string  // Store slug from URL (e.g., 'ahmed-store')
   }>
   searchParams: Promise<{
     locale?: 'fr' | 'ar'  // User's preferred language

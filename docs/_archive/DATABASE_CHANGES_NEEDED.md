@@ -105,7 +105,7 @@ ALTER TABLE orders ADD COLUMN
 supabase db reset
 
 # Or apply specific migrations
-docker exec supabase_db_grocery-pwa-platform psql -U postgres -d postgres -f /path/to/migration.sql
+docker exec supabase_db_marketplace-pwa-platform psql -U postgres -d postgres -f /path/to/migration.sql
 ```
 
 ### Option 2: Apply All at Once
@@ -182,13 +182,13 @@ supabase db reset
 ### 4. Verify Tables
 ```bash
 # Check tenants table has new columns
-docker exec supabase_db_grocery-pwa-platform psql -U postgres -d postgres -c "\d tenants"
+docker exec supabase_db_marketplace-pwa-platform psql -U postgres -d postgres -c "\d tenants"
 
 # Check payment_transactions table exists
-docker exec supabase_db_grocery-pwa-platform psql -U postgres -d postgres -c "\d payment_transactions"
+docker exec supabase_db_marketplace-pwa-platform psql -U postgres -d postgres -c "\d payment_transactions"
 
 # Check orders table has new columns
-docker exec supabase_db_grocery-pwa-platform psql -U postgres -d postgres -c "\d orders"
+docker exec supabase_db_marketplace-pwa-platform psql -U postgres -d postgres -c "\d orders"
 ```
 
 ---

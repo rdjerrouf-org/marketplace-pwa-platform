@@ -28,7 +28,7 @@ Use this prompt for multi-tenant specific features, tenant management, and tenan
 ## Examples
 
 ### Tenant Onboarding Flow
-**Tenant Feature**: Complete onboarding process for new grocery store tenants
+**Tenant Feature**: Complete onboarding process for new store tenants
 
 **Tenant Scope**:
 - [x] Tenant configuration

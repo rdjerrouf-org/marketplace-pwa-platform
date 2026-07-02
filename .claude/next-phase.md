@@ -93,7 +93,7 @@ The core platform (Phases 1-5) is complete and production-ready. Next phases foc
 **Priority: Customer Acquisition & Store Onboarding**
 
 #### **Immediate Business Actions**
-- [ ] **Store Owner Outreach**: Begin marketing to grocery store owners in Algeria
+- [ ] **Store Owner Outreach**: Begin marketing to store owners in Algeria
 - [ ] **Pilot Program**: Onboard 3-5 initial stores for beta testing
 - [ ] **Pricing Strategy**: Finalize SaaS subscription model and commission structure
 - [ ] **Customer Support**: Establish support channels and documentation
@@ -272,7 +272,7 @@ The core platform (Phases 1-5) is complete and production-ready. Next phases foc
 - **Store Count**: Number of active stores on the platform
 - **Customer Acquisition**: New customer signups per month
 - **Order Volume**: Total orders processed platform-wide
-- **Market Share**: Percentage of grocery delivery market captured
+- **Market Share**: Percentage of delivery market captured
 
 ### Technical Performance Metrics
 - **Platform Uptime**: 99.9%+ availability target

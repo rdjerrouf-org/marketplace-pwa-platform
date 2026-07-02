@@ -1,7 +1,7 @@
 {
-  "name": "Grocery PWA Platform",
-  "short_name": "Grocery PWA",
-  "description": "Multi-tenant grocery platform with French and Arabic support for Algerian stores",
+  "name": "Marketplace PWA Platform",
+  "short_name": "Marketplace PWA",
+  "description": "Multi-tenant marketplace platform with French and Arabic support for Algerian stores",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
@@ -10,7 +10,7 @@
   "scope": "/",
   "lang": "en",
   "dir": "auto",
-  "categories": ["shopping", "food", "business"],
+  "categories": ["shopping", "business"],
   "screenshots": [
     {
       "src": "/images/screenshot-mobile.png",

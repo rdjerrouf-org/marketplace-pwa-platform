@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to the Grocery PWA Platform will be documented in this file.
+All notable changes to the Marketplace PWA Platform will be documented in this file.
 
 ## [2026-05-12] - Bug Fixes: RLS Infinite Recursion + Orders 500 + next-intl Config
 
@@ -257,7 +257,7 @@ public/
 
 ## Summary
 
-This release represents a major milestone in the Grocery PWA Platform development, adding:
+This release represents a major milestone in the Marketplace PWA Platform development, adding:
 
 1. **Complete Order Processing System** - From cart to checkout to order management
 2. **Enterprise Performance Optimizations** - Fast loading, offline support, caching
@@ -265,7 +265,7 @@ This release represents a major milestone in the Grocery PWA Platform developmen
 4. **Admin Management Tools** - Comprehensive order and customer management
 5. **Production-Ready Infrastructure** - Security, monitoring, and scalability
 
-The platform is now ready for production deployment with enterprise-level features and performance optimizations specifically tailored for the Algerian grocery market.
+The platform is now ready for production deployment with enterprise-level features and performance optimizations specifically tailored for the Algerian market.
 
 ### Development Team Notes
 - All new features include comprehensive TypeScript types

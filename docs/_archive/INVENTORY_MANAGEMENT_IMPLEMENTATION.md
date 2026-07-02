@@ -350,9 +350,9 @@ CREATE TABLE inventory_transactions (
 
 ### Test Data Available ✅
 
-**Store**: ahmed-grocery
+**Store**: ahmed-store
 **Products**: ~30+ products with varying stock levels
-**Test Admin**: admin@ahmed-grocery.com (owner role with products permission)
+**Test Admin**: admin@ahmed-store.com (owner role with products permission)
 
 ---
 
@@ -360,8 +360,8 @@ CREATE TABLE inventory_transactions (
 
 ### Test Environment
 - **Dev Server**: http://localhost:3000
-- **Inventory URL**: http://localhost:3000/stores/ahmed-grocery/admin/inventory?locale=ar
-- **Test Admin**: admin@ahmed-grocery.com
+- **Inventory URL**: http://localhost:3000/stores/ahmed-store/admin/inventory?locale=ar
+- **Test Admin**: admin@ahmed-store.com
 
 ### Prerequisites
 1. [ ] Ensure Supabase is running (`supabase status`)
@@ -372,7 +372,7 @@ CREATE TABLE inventory_transactions (
 
 ## Test 1: View Inventory Overview
 
-**URL**: `/stores/ahmed-grocery/admin/inventory?locale=ar`
+**URL**: `/stores/ahmed-store/admin/inventory?locale=ar`
 
 ### Test Steps:
 1. [ ] Navigate to Inventory page from sidebar
@@ -397,7 +397,7 @@ CREATE TABLE inventory_transactions (
 
 ## Test 2: Search Products
 
-**URL**: `/stores/ahmed-grocery/admin/inventory?locale=ar`
+**URL**: `/stores/ahmed-store/admin/inventory?locale=ar`
 
 ### Test Steps:
 1. [ ] Enter product name in search box
@@ -418,7 +418,7 @@ CREATE TABLE inventory_transactions (
 
 ## Test 3: Filter by Stock Status
 
-**URL**: `/stores/ahmed-grocery/admin/inventory?locale=ar`
+**URL**: `/stores/ahmed-store/admin/inventory?locale=ar`
 
 ### Test Steps:
 1. [ ] Select "Low Stock" filter
@@ -439,7 +439,7 @@ CREATE TABLE inventory_transactions (
 
 ## Test 4: Adjust Stock (Increase)
 
-**URL**: `/stores/ahmed-grocery/admin/inventory?locale=ar`
+**URL**: `/stores/ahmed-store/admin/inventory?locale=ar`
 
 ### Test Steps:
 1. [ ] Find a product with low stock
@@ -468,7 +468,7 @@ CREATE TABLE inventory_transactions (
 
 ## Test 5: Adjust Stock (Decrease)
 
-**URL**: `/stores/ahmed-grocery/admin/inventory?locale=ar`
+**URL**: `/stores/ahmed-store/admin/inventory?locale=ar`
 
 ### Test Steps:
 1. [ ] Find a product with high stock
@@ -493,7 +493,7 @@ CREATE TABLE inventory_transactions (
 
 ## Test 6: Negative Stock Warning
 
-**URL**: `/stores/ahmed-grocery/admin/inventory?locale=ar`
+**URL**: `/stores/ahmed-store/admin/inventory?locale=ar`
 
 ### Test Steps:
 1. [ ] Find product with stock_quantity = 3
@@ -515,7 +515,7 @@ CREATE TABLE inventory_transactions (
 
 ## Test 7: View Recent Transactions
 
-**URL**: `/stores/ahmed-grocery/admin/inventory?locale=ar`
+**URL**: `/stores/ahmed-store/admin/inventory?locale=ar`
 
 ### Test Steps:
 1. [ ] Scroll to "Recent Transactions" section
@@ -546,7 +546,7 @@ CREATE TABLE inventory_transactions (
 ## Test 8: Permission-Based Access
 
 ### Test with Products Permission:
-1. [ ] Sign in as admin@ahmed-grocery.com (owner)
+1. [ ] Sign in as admin@ahmed-store.com (owner)
 2. [ ] Navigate to inventory page
 3. [ ] Verify can access and view
 4. [ ] Verify "Adjust" buttons visible
@@ -556,7 +556,7 @@ CREATE TABLE inventory_transactions (
 ### Test without Products Permission:
 1. [ ] Create store admin with `products: false`
 2. [ ] Sign in as that user
-3. [ ] Try to navigate to `/stores/ahmed-grocery/admin/inventory`
+3. [ ] Try to navigate to `/stores/ahmed-store/admin/inventory`
 4. [ ] Verify redirect to dashboard
 5. [ ] Verify inventory link not accessible
 
@@ -752,10 +752,10 @@ supabase start
 npm run dev
 
 # 3. Navigate to inventory (in browser)
-# http://localhost:3000/stores/ahmed-grocery/admin/inventory?locale=ar
+# http://localhost:3000/stores/ahmed-store/admin/inventory?locale=ar
 
 # 4. Sign in as admin
-# Email: admin@ahmed-grocery.com
+# Email: admin@ahmed-store.com
 
 # 5. Test inventory management:
 # - View stats dashboard

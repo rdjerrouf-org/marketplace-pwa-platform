@@ -196,7 +196,7 @@ const isStoreAdmin = storeAdmin && storeAdmin.permissions?.orders === true
 
 ### Test Data Available ✅
 
-**Store**: ahmed-grocery
+**Store**: ahmed-store
 **Orders**: 5 orders with different statuses:
 
 1. **ORD-70410794** - Test Customer - **confirmed** - 600 DZD - 3 items
@@ -211,19 +211,19 @@ const isStoreAdmin = storeAdmin && storeAdmin.permissions?.orders === true
 
 ### Test Environment
 - **Dev Server**: http://localhost:3000
-- **Orders URL**: http://localhost:3000/stores/ahmed-grocery/admin/orders?locale=ar
-- **Test Admin**: admin@ahmed-grocery.com (owner role)
+- **Orders URL**: http://localhost:3000/stores/ahmed-store/admin/orders?locale=ar
+- **Test Admin**: admin@ahmed-store.com (owner role)
 
 ### Prerequisites
 1. [ ] Ensure Supabase is running (`supabase status`)
 2. [ ] Ensure dev server is running (`npm run dev`)
-3. [ ] Sign in as store admin (admin@ahmed-grocery.com)
+3. [ ] Sign in as store admin (admin@ahmed-store.com)
 
 ---
 
 ## Test 1: Update Order Status (Store Admin)
 
-**URL**: `/stores/ahmed-grocery/admin/orders?locale=ar`
+**URL**: `/stores/ahmed-store/admin/orders?locale=ar`
 
 ### Test Steps:
 1. [ ] Navigate to orders page
@@ -248,7 +248,7 @@ const isStoreAdmin = storeAdmin && storeAdmin.permissions?.orders === true
 
 ## Test 2: Update Through Workflow
 
-**URL**: `/stores/ahmed-grocery/admin/orders?locale=ar`
+**URL**: `/stores/ahmed-store/admin/orders?locale=ar`
 
 ### Test Steps:
 1. [ ] Find a pending order
@@ -269,7 +269,7 @@ const isStoreAdmin = storeAdmin && storeAdmin.permissions?.orders === true
 ## Test 3: Permission-Based Access
 
 ### Test with Orders Permission:
-1. [ ] Sign in as admin@ahmed-grocery.com (owner)
+1. [ ] Sign in as admin@ahmed-store.com (owner)
 2. [ ] Verify dropdowns are interactive (can change status)
 3. [ ] Test changing multiple order statuses
 4. [ ] Verify all changes persist
@@ -343,7 +343,7 @@ const isStoreAdmin = storeAdmin && storeAdmin.permissions?.orders === true
 1. [ ] Sign out from admin account
 2. [ ] Create regular user account
 3. [ ] Place an order as this user
-4. [ ] Go to `/stores/ahmed-grocery/orders`
+4. [ ] Go to `/stores/ahmed-store/orders`
 5. [ ] Try to access admin orders page (should redirect)
 
 ### Test Order Cancellation:
@@ -436,10 +436,10 @@ supabase start
 npm run dev
 
 # 3. Navigate to orders (in browser)
-# http://localhost:3000/stores/ahmed-grocery/admin/orders?locale=ar
+# http://localhost:3000/stores/ahmed-store/admin/orders?locale=ar
 
 # 4. Sign in as admin
-# Email: admin@ahmed-grocery.com
+# Email: admin@ahmed-store.com
 
 # 5. Test order status updates:
 # - Click any status dropdown

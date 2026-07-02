@@ -47,7 +47,7 @@ async function runMigration(filePath: string, description: string) {
 }
 
 async function addNewCategories() {
-  console.log('🚀 Adding new categories to Ahmed Grocery Store...\n')
+  console.log('🚀 Adding new categories to Ahmed Store...\n')
   
   // Categories to add
   const categories = [
@@ -69,11 +69,11 @@ async function addNewCategories() {
   const { data: tenant, error: tenantError } = await supabase
     .from('tenants')
     .select('id')
-    .eq('slug', 'ahmed-grocery')
+    .eq('slug', 'ahmed-store')
     .single()
   
   if (tenantError || !tenant) {
-    console.error('❌ Tenant "ahmed-grocery" not found')
+    console.error('❌ Tenant "ahmed-store" not found')
     process.exit(1)
   }
   

@@ -23,11 +23,11 @@ export const viewport: Viewport = {
 }
 
 export const metadata: Metadata = {
-  title: "Grocery PWA Platform",
-  description: "Multi-tenant grocery platform with French and Arabic support for Algerian stores",
+  title: "Marketplace PWA Platform",
+  description: "Multi-tenant marketplace platform with French and Arabic support for Algerian stores",
   manifest: "/manifest.json",
   keywords: [
-    "grocery",
+    "marketplace",
     "shopping",
     "Algeria",
     "Arabic",
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     "delivery",
     "mobile"
   ],
-  authors: [{ name: "Grocery PWA Platform" }],
+  authors: [{ name: "Marketplace PWA Platform" }],
   icons: {
     icon: "/images/icon-192x192.svg",
     apple: "/images/icon-192x192.svg",
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Grocery PWA",
+    title: "Marketplace PWA",
   },
 };
 

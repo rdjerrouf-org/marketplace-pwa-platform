@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document outlines the implementation strategy for integrating Chargily Pay™ payment gateway into the grocery PWA platform to support EDAHABIA and CIB card payments for Algerian customers.
+This document outlines the implementation strategy for integrating Chargily Pay™ payment gateway into the marketplace PWA platform to support EDAHABIA and CIB card payments for Algerian customers.
 
 ## Research Summary
 

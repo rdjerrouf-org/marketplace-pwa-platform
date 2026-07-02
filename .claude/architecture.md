@@ -63,7 +63,7 @@ CREATE POLICY "Tenant Isolation" ON products
 ## Current Project Structure (UPDATED 2025-09-18)
 
 ```
-grocery-pwa-platform/
+marketplace-pwa-platform/
 ├── app/                          # Next.js 15 App Router
 │   ├── page.tsx                  # ✅ Homepage (multi-tenant selection)
 │   ├── layout.tsx                # ✅ Root layout
@@ -140,7 +140,7 @@ grocery-pwa-platform/
 ```
 
 ### ✅ **Working Features (Confirmed)**
-- **Multi-tenant Homepage**: Displays Ahmed Grocery & Carrefour Alger
+- **Multi-tenant Homepage**: Displays Ahmed Store & Carrefour Alger
 - **Admin Panel**: Tenant management at `/admin`
 - **Store Pages**: Both stores accessible with proper routing
 - **Authentication**: SignInForm component functional
@@ -155,8 +155,8 @@ grocery-pwa-platform/
 
 ## Current Data Flow (WORKING)
 
-1. **Customer visits localhost:3000/stores/ahmed-grocery**
-2. **Middleware** extracts tenant "ahmed-grocery" from URL path
+1. **Customer visits localhost:3000/stores/ahmed-store**
+2. **Middleware** extracts tenant "ahmed-store" from URL path
 3. **Middleware** validates tenant exists in database
 4. **Headers** set tenant context (x-tenant-id, x-tenant-slug)
 5. **Server Components** fetch tenant-specific data via RLS
@@ -166,7 +166,7 @@ grocery-pwa-platform/
 
 ### ✅ **Verified Working Examples**
 - Homepage tenant selection: `localhost:3000`
-- Ahmed Grocery: `localhost:3000/stores/ahmed-grocery`
+- Ahmed Store: `localhost:3000/stores/ahmed-store`
 - Carrefour Alger: `localhost:3000/stores/carrefour-alger`
 - Admin panel: `localhost:3000/admin`
 - Tenant creation via admin form: ✅ Tested and working

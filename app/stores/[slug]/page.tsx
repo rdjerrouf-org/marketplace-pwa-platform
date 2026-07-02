@@ -405,8 +405,8 @@ export default async function StorePage({ params, searchParams }: StorePageProps
           <div className="text-center">
             <p className="text-gray-500 text-sm">
               {locale === 'ar'
-                ? 'مدعوم بواسطة منصة البقالة © 2023'
-                : 'Propulsé par Grocery PWA Platform © 2023'}
+                ? 'مدعوم بواسطة منصة السوق © 2023'
+                : 'Propulsé par Marketplace PWA Platform © 2023'}
             </p>
           </div>
         </div>

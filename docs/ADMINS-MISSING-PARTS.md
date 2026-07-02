@@ -153,7 +153,7 @@ The platform already has a **role-based permission system** in the `store_admins
     - [x] Inventory management
     - [x] Product variants support
     - [x] SEO fields (meta title, description)
-    - [x] Nutritional information (for grocery)
+    - [x] Nutritional information (for store)
 
   - [x] **Edit Product** (`/stores/[slug]/admin/products/[id]/edit`)
     - [x] Load existing product data
@@ -323,7 +323,7 @@ The platform already has a **role-based permission system** in the `store_admins
 - [ ] **Advanced Features**
   - [ ] Multi-location support (for chains)
   - [ ] Barcode scanner integration
-  - [ ] Recipe/meal ideas (grocery-specific)
+  - [ ] Recipe/meal ideas (store-specific)
   - [ ] Seasonal product tagging
   - [ ] Shelf-life/expiry tracking
 

@@ -204,7 +204,7 @@ LIMIT 10;
 3. **Configure Chargily webhook** with ngrok URL
 
 4. **Create test order**:
-   - Navigate to: `http://localhost:3000/stores/ahmed-grocery`
+   - Navigate to: `http://localhost:3000/stores/ahmed-store`
    - Add products to cart
    - Go to checkout
    - Fill in delivery information

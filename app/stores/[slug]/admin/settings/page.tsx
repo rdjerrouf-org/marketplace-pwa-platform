@@ -253,7 +253,7 @@ export default async function StoreSettingsPage({ params, searchParams }: StoreS
                   type="text"
                   name="name"
                   defaultValue={tenant.name}
-                  placeholder="Grocery Store"
+                  placeholder="My Store"
                   className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${isRTL ? 'text-right' : ''}`}
                   required
                 />
@@ -268,7 +268,7 @@ export default async function StoreSettingsPage({ params, searchParams }: StoreS
                   type="text"
                   name="name_fr"
                   defaultValue={tenant.name_fr || ''}
-                  placeholder="Épicerie"
+                  placeholder="Boutique"
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
@@ -282,7 +282,7 @@ export default async function StoreSettingsPage({ params, searchParams }: StoreS
                   type="text"
                   name="name_ar"
                   defaultValue={tenant.name_ar || ''}
-                  placeholder="متجر البقالة"
+                  placeholder="متجري"
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-right"
                   dir="rtl"
                 />

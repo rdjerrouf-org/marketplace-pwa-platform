@@ -10,7 +10,7 @@
 
 **This schema is COMPLETE and PRODUCTION-READY. DO NOT add new tables or major schema changes unless absolutely critical.**
 
-The current schema supports all planned features for the SaaS multi-tenant grocery platform. Before proposing any schema changes:
+The current schema supports all planned features for the SaaS multi-tenant marketplace platform. Before proposing any schema changes:
 
 1. ✅ **First**: Check if existing tables/columns can accommodate the feature
 2. ✅ **Second**: Consider using JSONB columns for flexible data
@@ -43,7 +43,7 @@ The current schema supports all planned features for the SaaS multi-tenant groce
 ## Table Definitions
 
 ### 1. tenants (32 columns)
-**Purpose**: Store/grocery business information, branding, and payment configuration
+**Purpose**: Store/store business information, branding, and payment configuration
 
 **Key Column Groups**:
 
@@ -134,7 +134,7 @@ The current schema supports all planned features for the SaaS multi-tenant groce
 - `image_url` (TEXT) - Primary product image
 - `images` (JSONB) - Additional images array
 
-**Grocery-Specific**:
+**Store-Specific**:
 - `nutritional_info` (JSONB) - Calories, protein, fat, carbs, etc.
 - `allergens` (JSONB) - Allergen information
 - `origin_country` (VARCHAR) - Product origin
@@ -759,7 +759,7 @@ Email Notifications Sent to Store Admins
 ## Conclusion
 
 This schema is **production-ready** and supports:
-- ✅ Multi-tenant SaaS grocery platform
+- ✅ Multi-tenant SaaS marketplace platform
 - ✅ Complete e-commerce functionality
 - ✅ Advanced inventory management
 - ✅ Customer engagement (reviews, ratings)

@@ -31,7 +31,7 @@ function getEmailConfig(): EmailServiceConfig {
   const provider = process.env.EMAIL_PROVIDER || 'log'
   const apiKey = process.env.RESEND_API_KEY || process.env.EMAIL_API_KEY
   const fromEmail = process.env.EMAIL_FROM || 'noreply@example.com'
-  const fromName = process.env.EMAIL_FROM_NAME || 'Grocery Platform'
+  const fromName = process.env.EMAIL_FROM_NAME || 'Marketplace Platform'
 
   return {
     provider: provider as EmailServiceConfig['provider'],

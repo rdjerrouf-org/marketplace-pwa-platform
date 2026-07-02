@@ -1,7 +1,7 @@
 # Quick Start Guide - Ready for Production! 🚀
 
 ## 🎯 What You're Building
-Chargily payment integration for Algerian grocery stores (EDAHABIA/CIB cards)
+Chargily payment integration for Algerian stores (EDAHABIA/CIB cards)
 
 ---
 
@@ -19,7 +19,7 @@ Chargily payment integration for Algerian grocery stores (EDAHABIA/CIB cards)
 - ✅ Debug logging added for Chargily API requests
 - ✅ NEXT_PUBLIC_APP_URL set to ngrok URL for webhook callbacks
 
-**Database Configuration (ahmed-grocery tenant)**:
+**Database Configuration (ahmed-store tenant)**:
 ```sql
 -- Chargily settings applied:
 chargily_enabled = true
@@ -76,7 +76,7 @@ npm run dev
 
 ### Step 3: Test Payment Flow
 1. Open Chrome with DevTools: `/Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome --remote-debugging-port=9222`
-2. Go to `http://localhost:3000/stores/ahmed-grocery`
+2. Go to `http://localhost:3000/stores/ahmed-store`
 3. Add items to cart (min 500 DZD)
 4. Checkout with card payment
 5. Complete Chargily test payment
@@ -235,7 +235,7 @@ npm run dev
    NEXT_PUBLIC_APP_URL=https://your-new-ngrok-url.ngrok-free.dev
    ```
 3. Restart dev server: `npm run dev`
-4. Visit store: `http://localhost:3000/stores/ahmed-grocery`
+4. Visit store: `http://localhost:3000/stores/ahmed-store`
 5. Add products to cart (total > 500 DZD minimum)
 6. Go to checkout
 7. Fill form and select "Paiement par carte EDAHABIA ou CIB"
@@ -265,7 +265,7 @@ npm run dev
 - ✅ Signed up at https://pay.chargily.com
 - ✅ Got **test mode** API keys
 - ✅ Saved API keys to `.env.local`
-- ✅ Encrypted secret key stored in database for ahmed-grocery tenant
+- ✅ Encrypted secret key stored in database for ahmed-store tenant
 
 ---
 
@@ -275,14 +275,14 @@ npm run dev
 
 **Completed**:
 ```sql
--- ahmed-grocery tenant configured:
+-- ahmed-store tenant configured:
 UPDATE tenants SET
   chargily_enabled = true,
   chargily_mode = 'test',
   chargily_api_secret_key_encrypted = '...',
   online_payments_enabled = true,
   chargily_configured_at = NOW()
-WHERE slug = 'ahmed-grocery';
+WHERE slug = 'ahmed-store';
 ```
 
 ---

@@ -243,7 +243,7 @@ components/admin/
 
 ### Test Data Available ✅
 
-**Store**: ahmed-grocery
+**Store**: ahmed-store
 **Categories**: 4 categories with products:
 
 1. **Dairy & Eggs** (dairy-eggs)
@@ -272,19 +272,19 @@ components/admin/
 
 ### Test Environment
 - **Dev Server**: http://localhost:3000
-- **Store URL**: http://localhost:3000/stores/ahmed-grocery/admin/categories
-- **Test Admin**: admin@ahmed-grocery.com (owner role)
+- **Store URL**: http://localhost:3000/stores/ahmed-store/admin/categories
+- **Test Admin**: admin@ahmed-store.com (owner role)
 
 ### Prerequisites
 1. [ ] Ensure Supabase is running (`supabase status`)
 2. [ ] Ensure dev server is running (`npm run dev`)
-3. [ ] Sign in as store admin (admin@ahmed-grocery.com)
+3. [ ] Sign in as store admin (admin@ahmed-store.com)
 
 ---
 
 ## Test 1: View Categories List
 
-**URL**: `/stores/ahmed-grocery/admin/categories?locale=ar`
+**URL**: `/stores/ahmed-store/admin/categories?locale=ar`
 
 ### Test Steps:
 1. [ ] Navigate to categories page
@@ -307,7 +307,7 @@ components/admin/
 
 ## Test 2: Create New Category
 
-**URL**: `/stores/ahmed-grocery/admin/categories?locale=ar`
+**URL**: `/stores/ahmed-store/admin/categories?locale=ar`
 
 ### Test Steps:
 1. [ ] Scroll to "Create New Category" form
@@ -339,7 +339,7 @@ components/admin/
 
 ## Test 3: Edit Category
 
-**URL**: `/stores/ahmed-grocery/admin/categories/[id]/edit?locale=ar`
+**URL**: `/stores/ahmed-store/admin/categories/[id]/edit?locale=ar`
 
 ### Test Steps:
 1. [ ] From categories list, click "تعديل" (Edit) on "Dairy & Eggs"
@@ -366,7 +366,7 @@ components/admin/
 
 ## Test 4: Delete Category
 
-**URL**: `/stores/ahmed-grocery/admin/categories/[id]/edit?locale=ar`
+**URL**: `/stores/ahmed-store/admin/categories/[id]/edit?locale=ar`
 
 ### Test Steps:
 1. [ ] Create a test category with no products
@@ -454,7 +454,7 @@ components/admin/
 4. [ ] Should redirect to dashboard
 
 ### Test Tenant Isolation:
-1. [ ] Sign in as admin for ahmed-grocery
+1. [ ] Sign in as admin for ahmed-store
 2. [ ] Try editing category from different store (via direct URL)
 3. [ ] Should get 404 or redirect
 
@@ -546,10 +546,10 @@ supabase start
 npm run dev
 
 # 3. Navigate to categories (in browser)
-# http://localhost:3000/stores/ahmed-grocery/admin/categories?locale=ar
+# http://localhost:3000/stores/ahmed-store/admin/categories?locale=ar
 
 # 4. Sign in as admin
-# Email: admin@ahmed-grocery.com
+# Email: admin@ahmed-store.com
 # (Use existing session or check Inbucket for password)
 
 # 5. Test the pages:
