@@ -1,6 +1,7 @@
 'use server'
 
 import { createServerActionClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
@@ -248,7 +249,14 @@ export async function createOrder(input: z.infer<typeof checkoutSchema>) {
 
     // Update stock — decrement the variant's stock when a variant was ordered,
     // otherwise the product's own stock.
+    //
+    // NOTE: this runs with the service-role client on purpose. The order is placed
+    // by a customer, but products/product_variants writes are restricted by RLS to
+    // store admins — so a user-scoped client would silently update 0 rows and stock
+    // would never decrement. The decrement only touches rows for items in the
+    // already-validated cart, so bypassing RLS here is safe.
     console.log('📦 Server: Updating stock...')
+    const admin = createAdminClient()
     for (const item of cartItems) {
       const product = item.products as any
       const variant = (item as any).product_variants as any
@@ -256,14 +264,14 @@ export async function createOrder(input: z.infer<typeof checkoutSchema>) {
       if (variant) {
         const newStock = variant.stock_quantity - item.quantity
         console.log(`📦 Server: Updating ${product.name} (${variant.variant_name}): ${variant.stock_quantity} → ${newStock}`)
-        await supabase
+        await admin
           .from('product_variants')
           .update({ stock_quantity: newStock })
           .eq('id', variant.id)
       } else {
         const newStock = product.stock_quantity - item.quantity
         console.log(`📦 Server: Updating ${product.name}: ${product.stock_quantity} → ${newStock}`)
-        await supabase
+        await admin
           .from('products')
           .update({ stock_quantity: newStock })
           .eq('id', product.id)
