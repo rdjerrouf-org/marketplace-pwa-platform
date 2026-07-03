@@ -68,3 +68,6 @@ next-env.d.ts
 .cache/
 .mcp.json
 .claude/settings.local.json
+
+test-results/
+.playwright-mcp/

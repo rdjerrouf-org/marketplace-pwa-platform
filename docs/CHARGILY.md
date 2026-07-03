@@ -594,16 +594,6 @@ SKIP_WEBHOOK_SIGNATURE=true  # Remove this in production!
 
 ---
 
-## 📚 Additional Documentation
-
-- **[NEXT_STEPS_CHARGILY.md](NEXT_STEPS_CHARGILY.md)** - Detailed implementation guide
-- **[SESSION_SUMMARY_DEC18.md](SESSION_SUMMARY_DEC18.md)** - Database migration work
-- **[CHARGILY_SAAS_IMPLEMENTATION.md](CHARGILY_SAAS_IMPLEMENTATION.md)** - Business model
-- **[EMAIL_NOTIFICATION_TEST_REPORT.md](EMAIL_NOTIFICATION_TEST_REPORT.md)** - Email testing results
-- **[CART_SYNC_FIX.md](CART_SYNC_FIX.md)** - Cart synchronization system
-
----
-
 ## 🆘 Troubleshooting
 
 ### If Webhook Times Out

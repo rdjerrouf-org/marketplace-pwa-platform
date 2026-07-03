@@ -166,7 +166,10 @@ ENCRYPTION_KEY                  # 32-byte hex
 
 ## Documentation
 
-- `docs/PROJECT_STATUS.md` — master project overview and phase tracking
-- `docs/DATABASE_SCHEMA.md` — full schema diagram
+Docs are deliberately minimal (consolidated 2026-07-03):
+- `TODO.md` — open work / roadmap (the single source of truth for what's left)
+- `ReqSpec.md` — requirements specification
+- `CHANGELOG.md` — change history
+- `docs/DATABASE_SCHEMA.md` — full schema reference
 - `docs/CHARGILY.md` — payment integration details
-- `.claude/architecture.md`, `.claude/security.md`, `.claude/tech-stack.md` — deeper references
+- `DOCKER.md` — Docker / deployment
