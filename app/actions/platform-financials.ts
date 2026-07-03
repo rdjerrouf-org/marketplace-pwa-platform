@@ -1,6 +1,7 @@
 'use server'
 
 import { createServerActionClient } from '@/lib/supabase/server'
+import { isPlatformAdminEmail } from '@/lib/auth/platform-admin'
 import { revalidatePath } from 'next/cache'
 
 /**
@@ -139,16 +140,8 @@ async function isPlatformAdmin(): Promise<boolean> {
   const supabase = await createServerActionClient()
   const { data: { user } } = await supabase.auth.getUser()
 
-  if (!user) return false
-
-  // Check if user has global admin profile (is_global_admin flag)
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('is_global_admin')
-    .eq('id', user.id)
-    .single()
-
-  return profile?.is_global_admin === true
+  // Single source of truth for platform-admin authorization (ADMIN_EMAILS)
+  return isPlatformAdminEmail(user?.email)
 }
 
 // ============================================================================

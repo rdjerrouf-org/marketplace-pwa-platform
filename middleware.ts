@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createMiddlewareSupabaseClient, getSession, getUserProfile } from '@/lib/supabase/middleware'
+import { isPlatformAdminEmail } from '@/lib/auth/platform-admin'
 
 export async function middleware(request: NextRequest) {
   const response = NextResponse.next()
@@ -51,18 +52,10 @@ export async function middleware(request: NextRequest) {
   if (path.startsWith('/admin')) {
     const session = await getSession(request, response)
 
-    // Parse the allow-list once (comma-separated, case-insensitive, trimmed)
-    const adminEmails = (process.env.ADMIN_EMAILS ?? '')
-      .split(',')
-      .map((e) => e.trim().toLowerCase())
-      .filter(Boolean)
-
-    const userEmail = session?.user?.email?.toLowerCase() ?? null
-    const isPlatformAdmin = !!userEmail && adminEmails.includes(userEmail)
-
-    if (!isPlatformAdmin) {
+    // Single source of truth for platform-admin authorization (ADMIN_EMAILS)
+    if (!isPlatformAdminEmail(session?.user?.email)) {
       // Not a platform admin — send home rather than reveal the admin panel exists
-      console.log('🔴 Middleware: blocked non-admin /admin access:', userEmail ?? '(anonymous)')
+      console.log('🔴 Middleware: blocked non-admin /admin access:', session?.user?.email ?? '(anonymous)')
       return NextResponse.redirect(new URL('/', request.url))
     }
   }

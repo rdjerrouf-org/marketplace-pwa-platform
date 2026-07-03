@@ -23,6 +23,7 @@
  */
 
 import { createServerClient } from '@/lib/supabase/server'
+import { isPlatformAdminEmail } from '@/lib/auth/platform-admin'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import {
@@ -47,20 +48,9 @@ import {
 export default async function FinancialsDashboardPage() {
   const supabase = await createServerClient()
 
-  // Check authentication
+  // Check authentication + platform-admin authorization (single source: ADMIN_EMAILS)
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) {
-    redirect('/admin')
-  }
-
-  // Check if user is global admin
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('is_global_admin')
-    .eq('id', user.id)
-    .single()
-
-  if (!profile?.is_global_admin) {
+  if (!isPlatformAdminEmail(user?.email)) {
     redirect('/admin')
   }
 
