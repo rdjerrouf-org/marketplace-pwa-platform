@@ -11,7 +11,12 @@ const checkoutSchema = z.object({
   tenant_slug: z.string(),
   customer_name: z.string().min(1, 'Name is required'),
   customer_phone: z.string().min(8, 'Valid phone number is required'),
-  customer_email: z.string().email().optional(),
+  // Email is optional; treat a blank string as "not provided" so an empty
+  // field doesn't fail email validation.
+  customer_email: z.preprocess(
+    (v) => (v === '' ? undefined : v),
+    z.string().email().optional()
+  ),
   delivery_address: z.string().min(10, 'Delivery address is required'),
   wilaya: z.string().min(1, 'Wilaya is required'),
   commune: z.string().min(1, 'Commune is required'),
