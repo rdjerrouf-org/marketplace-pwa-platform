@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('Épicerie Ahmed - E2E Test', () => {
-  const storeUrl = '/stores/ahmed-grocery';
+test.describe('Boutique Ahmed - E2E Test', () => {
+  const storeUrl = '/stores/ahmed-store';
   const testUser = {
     email: 'user1@email.com',
     password: 'password123'
@@ -11,7 +11,7 @@ test.describe('Épicerie Ahmed - E2E Test', () => {
     await page.goto(`${storeUrl}?locale=fr`);
 
     // Check store name is visible (use first occurrence to avoid strict mode violation)
-    await expect(page.getByRole('heading', { name: 'Épicerie Ahmed' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Boutique Ahmed' })).toBeVisible();
 
     // Check categories are displayed
     await expect(page.locator('text=Catégories')).toBeVisible();
@@ -103,7 +103,7 @@ test.describe('Épicerie Ahmed - E2E Test', () => {
     await expect(page).toHaveURL(/locale=ar/);
 
     // Check that Arabic text is displayed (use heading to avoid strict mode)
-    await expect(page.getByRole('heading', { name: 'بقالة أحمد' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'متجر أحمد' })).toBeVisible();
     await expect(page.locator('text=التصنيفات')).toBeVisible();
   });
 

@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 test.describe('Visual Checkout UI Test', () => {
   test('should display checkout page with cart items from localStorage', async ({ page }) => {
     // Navigate to store first
-    await page.goto('http://localhost:3000/stores/ahmed-grocery')
+    await page.goto('http://localhost:3000/stores/ahmed-store')
     await page.waitForLoadState('networkidle')
 
     // Add cart items via localStorage (simulating existing cart)
@@ -26,7 +26,7 @@ test.describe('Visual Checkout UI Test', () => {
     }, { tenantId: 'ea3b9f03-62c7-4f16-9b5f-4dceae54cacf' })
 
     // Navigate to checkout page
-    await page.goto('http://localhost:3000/stores/ahmed-grocery/checkout')
+    await page.goto('http://localhost:3000/stores/ahmed-store/checkout')
     await page.waitForLoadState('networkidle')
     await page.waitForTimeout(2000)
 
@@ -73,7 +73,7 @@ test.describe('Visual Checkout UI Test', () => {
   })
 
   test('should capture store homepage with products', async ({ page }) => {
-    await page.goto('http://localhost:3000/stores/ahmed-grocery')
+    await page.goto('http://localhost:3000/stores/ahmed-store')
     await page.waitForLoadState('networkidle')
     await page.waitForTimeout(2000)
 
@@ -89,7 +89,7 @@ test.describe('Visual Checkout UI Test', () => {
   })
 
   test('should test adding to cart and viewing cart', async ({ page }) => {
-    await page.goto('http://localhost:3000/stores/ahmed-grocery?locale=fr')
+    await page.goto('http://localhost:3000/stores/ahmed-store?locale=fr')
     await page.waitForLoadState('networkidle')
     await page.waitForTimeout(2000)
 

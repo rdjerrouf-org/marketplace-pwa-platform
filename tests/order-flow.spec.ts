@@ -12,9 +12,9 @@ test.describe('Complete Order Flow', () => {
     console.log('🧪 Test: Starting complete order flow test')
 
     // 1. Navigate to store homepage
-    console.log('🧪 Test: Navigating to Ahmed Grocery homepage')
-    await page.goto('http://localhost:3001/stores/ahmed-grocery')
-    await expect(page).toHaveTitle(/Grocery/)
+    console.log('🧪 Test: Navigating to Ahmed Store homepage')
+    await page.goto('http://localhost:3001/stores/ahmed-store')
+    await expect(page).toHaveTitle(/Marketplace/)
 
     // 2. Go to sign in page
     console.log('🧪 Test: Clicking sign in button')
@@ -33,7 +33,7 @@ test.describe('Complete Order Flow', () => {
 
     // 5. Wait for redirect to store homepage after successful login
     console.log('🧪 Test: Waiting for redirect after login')
-    await page.waitForURL('**/stores/ahmed-grocery', { timeout: 10000 })
+    await page.waitForURL('**/stores/ahmed-store', { timeout: 10000 })
     console.log('🧪 Test: Successfully logged in and redirected')
 
     // 6. Wait for products to load
@@ -127,24 +127,24 @@ test.describe('Complete Order Flow', () => {
     console.log('🧪 Test: Testing empty cart checkout prevention')
 
     // Login first
-    await page.goto('http://localhost:3001/stores/ahmed-grocery/auth/signin')
+    await page.goto('http://localhost:3001/stores/ahmed-store/auth/signin')
     await page.fill('input[name="email"]', 'user4@email.com')
     await page.fill('input[name="password"]', 'password123')
     await page.click('button[type="submit"]')
-    await page.waitForURL('**/stores/ahmed-grocery')
+    await page.waitForURL('**/stores/ahmed-store')
 
     // Try to access checkout directly with empty cart
-    await page.goto('http://localhost:3001/stores/ahmed-grocery/checkout')
+    await page.goto('http://localhost:3001/stores/ahmed-store/checkout')
 
     // Should redirect back to store homepage
-    await page.waitForURL('**/stores/ahmed-grocery', { timeout: 5000 })
+    await page.waitForURL('**/stores/ahmed-store', { timeout: 5000 })
     console.log('✅ Test: Empty cart correctly redirects to homepage')
   })
 
   test('Login form shows error for invalid credentials', async ({ page }) => {
     console.log('🧪 Test: Testing invalid login credentials')
 
-    await page.goto('http://localhost:3001/stores/ahmed-grocery/auth/signin')
+    await page.goto('http://localhost:3001/stores/ahmed-store/auth/signin')
 
     await page.fill('input[name="email"]', 'wrong@email.com')
     await page.fill('input[name="password"]', 'wrongpassword')

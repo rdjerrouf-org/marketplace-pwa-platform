@@ -12,7 +12,7 @@ test.describe('Login and Order Flow', () => {
     console.log('🧪 Starting login and order test')
 
     // Navigate to sign in page
-    await page.goto('http://localhost:3001/stores/ahmed-grocery/auth/signin')
+    await page.goto('http://localhost:3001/stores/ahmed-store/auth/signin')
     await page.waitForLoadState('networkidle')
     console.log('🧪 On sign in page')
 
@@ -26,7 +26,7 @@ test.describe('Login and Order Flow', () => {
     console.log('🧪 Submitted form')
 
     // Wait for redirect
-    await page.waitForURL('**/stores/ahmed-grocery', { timeout: 15000 })
+    await page.waitForURL('**/stores/ahmed-store', { timeout: 15000 })
     await page.waitForLoadState('networkidle')
     console.log('✅ Login successful! On store page')
 
@@ -36,7 +36,7 @@ test.describe('Login and Order Flow', () => {
 
     // Verify we're on the store page
     const url = page.url()
-    expect(url).toContain('/stores/ahmed-grocery')
+    expect(url).toContain('/stores/ahmed-store')
     console.log('✅ Verified on store page:', url)
 
     // Wait for products to load
@@ -46,14 +46,14 @@ test.describe('Login and Order Flow', () => {
     // NOTE: Cart items must be in the database (cart_items table) for checkout to work
     // The UI cart (Zustand) is client-side only and not synced with the database yet
     // To add test cart items, run:
-    // docker exec supabase_db_grocery-pwa-platform psql -U postgres -d postgres -c \
+    // docker exec supabase_db_marketplace-pwa-platform psql -U postgres -d postgres -c \
     //   "INSERT INTO cart_items (user_id, tenant_id, product_id, quantity) 
     //    VALUES ('USER_ID', 'TENANT_ID', 'PRODUCT_ID', QUANTITY);"
     console.log('🧪 Note: Assuming cart items exist in database for this test user')
 
     // Navigate to checkout
     console.log('🧪 Navigating to checkout page...')
-    await page.goto('http://localhost:3001/stores/ahmed-grocery/checkout')
+    await page.goto('http://localhost:3001/stores/ahmed-store/checkout')
     await page.waitForURL('**/checkout', { timeout: 10000 })
     await page.waitForLoadState('networkidle')
     console.log('✅ On checkout page')

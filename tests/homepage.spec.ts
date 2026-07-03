@@ -5,12 +5,12 @@ test.describe('Homepage', () => {
     await page.goto('/');
 
     // Check page title and main heading
-    await expect(page).toHaveTitle(/Grocery PWA Platform/);
-    await expect(page.getByRole('heading', { name: 'Multi-Tenant Grocery Platform' })).toBeVisible();
+    await expect(page).toHaveTitle(/Marketplace PWA Platform/);
+    await expect(page.getByRole('heading', { name: 'Multi-Tenant Marketplace Platform' })).toBeVisible();
 
     // Check demo store section
     await expect(page.getByRole('heading', { name: 'Demo Store' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Ahmed Grocery Store' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Ahmed Store' })).toBeVisible();
 
     // Check language links
     await expect(page.getByRole('link', { name: 'View in French' })).toBeVisible();
@@ -32,7 +32,7 @@ test.describe('Homepage', () => {
     await page.waitForLoadState('networkidle');
     
     // Should navigate to store page
-    await expect(page).toHaveURL('/stores/ahmed-grocery?locale=fr');
+    await expect(page).toHaveURL('/stores/ahmed-store?locale=fr');
   });
 
   test('should navigate to Arabic store page', async ({ page }) => {
@@ -45,6 +45,6 @@ test.describe('Homepage', () => {
     await page.waitForLoadState('networkidle');
     
     // Should navigate to store page
-    await expect(page).toHaveURL('/stores/ahmed-grocery?locale=ar');
+    await expect(page).toHaveURL('/stores/ahmed-store?locale=ar');
   });
 });

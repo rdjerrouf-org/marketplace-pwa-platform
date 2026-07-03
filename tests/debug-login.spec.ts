@@ -13,7 +13,7 @@ test('debug login flow for user1@example.com', async ({ page }) => {
   })
 
   console.log('🔍 Navigating to sign-in page...')
-  await page.goto('http://localhost:3003/stores/ahmed-grocery/auth/signin')
+  await page.goto('http://localhost:3003/stores/ahmed-store/auth/signin')
 
   console.log('🔍 Waiting for page to load...')
   await page.waitForLoadState('networkidle')

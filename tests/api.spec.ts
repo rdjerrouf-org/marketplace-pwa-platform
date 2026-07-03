@@ -4,7 +4,7 @@ test.describe('API Endpoints', () => {
   test.describe('Supabase Connection', () => {
     test('should connect to Supabase successfully', async ({ page }) => {
       // Navigate to store page which uses Supabase queries
-      const response = await page.goto('/stores/ahmed-grocery?locale=fr');
+      const response = await page.goto('/stores/ahmed-store?locale=fr');
       
       // Should load successfully (not 500 error)
       expect(response?.status()).toBeLessThan(500);
@@ -14,10 +14,10 @@ test.describe('API Endpoints', () => {
     });
 
     test('should handle tenant data correctly', async ({ page }) => {
-      await page.goto('/stores/ahmed-grocery?locale=fr');
+      await page.goto('/stores/ahmed-store?locale=fr');
       
       // Should display tenant name from database
-      await expect(page.getByRole('heading', { name: /Ahmed|بقالة/ })).toBeVisible();
+      await expect(page.getByRole('heading', { name: /Ahmed|متجر/ })).toBeVisible();
       
       // Should not show database error messages
       await expect(page.locator('text=/Error fetching/')).not.toBeVisible();
@@ -34,7 +34,7 @@ test.describe('API Endpoints', () => {
         }
       });
 
-      await page.goto('/stores/ahmed-grocery?locale=fr');
+      await page.goto('/stores/ahmed-store?locale=fr');
       await page.waitForTimeout(3000); // Wait for data loading
 
       // Filter out non-critical errors
@@ -48,7 +48,7 @@ test.describe('API Endpoints', () => {
     });
 
     test('should handle empty product data gracefully', async ({ page }) => {
-      await page.goto('/stores/ahmed-grocery?locale=fr');
+      await page.goto('/stores/ahmed-store?locale=fr');
       await page.waitForTimeout(2000);
 
       // Should either show products or empty state message
@@ -69,7 +69,7 @@ test.describe('API Endpoints', () => {
       expect(response?.status()).toBeLessThan(500);
 
       // Should not display store-specific content for non-existent stores
-      const storeName = await page.getByRole('heading', { name: /Épicerie|بقالة/ }).count();
+      const storeName = await page.getByRole('heading', { name: /Boutique|متجر/ }).count();
       const featuredProducts = await page.getByRole('heading', { name: /Produits en vedette|المنتجات المميزة/ }).count();
 
       // Neither store name nor featured products section should exist
@@ -88,7 +88,7 @@ test.describe('API Endpoints', () => {
   test.describe('Performance', () => {
     test('should load store page within reasonable time', async ({ page }) => {
       const startTime = Date.now();
-      await page.goto('/stores/ahmed-grocery?locale=fr');
+      await page.goto('/stores/ahmed-store?locale=fr');
       
       // Wait for content to be fully loaded - look for main content area
       await page.waitForSelector('main', { timeout: 15000 });
@@ -102,7 +102,7 @@ test.describe('API Endpoints', () => {
 
   test.describe('Database Security', () => {
     test('should not expose sensitive data in client', async ({ page }) => {
-      await page.goto('/stores/ahmed-grocery?locale=fr');
+      await page.goto('/stores/ahmed-store?locale=fr');
       
       // Check that sensitive environment variables are not exposed
       const pageContent = await page.content();

@@ -7,10 +7,10 @@ test.describe('Comprehensive Platform Test - 92% Complete', () => {
   });
 
   test('🏠 Homepage loads correctly', async ({ page }) => {
-    await page.goto('/stores/ahmed-grocery');
+    await page.goto('/stores/ahmed-store');
     
     // Wait for page to load
-    await expect(page).toHaveTitle(/Ahmed Grocery|Ahmed/i);
+    await expect(page).toHaveTitle(/Ahmed Store|Ahmed/i);
     
     // Check if navigation is present
     await expect(page.locator('nav')).toBeVisible();
@@ -19,7 +19,7 @@ test.describe('Comprehensive Platform Test - 92% Complete', () => {
   });
 
   test('📊 Analytics Dashboard (Your Recent Financial Dashboard Work!)', async ({ page }) => {
-    await page.goto('/stores/ahmed-grocery/admin/analytics');
+    await page.goto('/stores/ahmed-store/admin/analytics');
     
     // Wait for analytics page to load
     await page.waitForLoadState('networkidle');
@@ -44,7 +44,7 @@ test.describe('Comprehensive Platform Test - 92% Complete', () => {
   });
 
   test('👥 Customer Management System', async ({ page }) => {
-    await page.goto('/stores/ahmed-grocery/admin/customers');
+    await page.goto('/stores/ahmed-store/admin/customers');
     
     await page.waitForLoadState('networkidle');
     
@@ -56,7 +56,7 @@ test.describe('Comprehensive Platform Test - 92% Complete', () => {
   });
 
   test('👨‍💼 Staff Management System', async ({ page }) => {
-    await page.goto('/stores/ahmed-grocery/admin/staff');
+    await page.goto('/stores/ahmed-store/admin/staff');
     
     await page.waitForLoadState('networkidle');
     
@@ -67,7 +67,7 @@ test.describe('Comprehensive Platform Test - 92% Complete', () => {
   });
 
   test('🎯 Promotions & Discounts System', async ({ page }) => {
-    await page.goto('/stores/ahmed-grocery/admin/promotions');
+    await page.goto('/stores/ahmed-store/admin/promotions');
     
     await page.waitForLoadState('networkidle');
     
@@ -78,7 +78,7 @@ test.describe('Comprehensive Platform Test - 92% Complete', () => {
   });
 
   test('🛒 Product Catalog & Inventory', async ({ page }) => {
-    await page.goto('/stores/ahmed-grocery/admin/products');
+    await page.goto('/stores/ahmed-store/admin/products');
     
     await page.waitForLoadState('networkidle');
     
@@ -103,7 +103,7 @@ test.describe('Comprehensive Platform Test - 92% Complete', () => {
 
   test('🌐 Internationalization (Arabic RTL + French)', async ({ page }) => {
     // Test Arabic (RTL)
-    await page.goto('/ar/stores/ahmed-grocery');
+    await page.goto('/ar/stores/ahmed-store');
     await page.waitForLoadState('networkidle');
     
     const htmlDir = await page.locator('html').getAttribute('dir');
@@ -112,14 +112,14 @@ test.describe('Comprehensive Platform Test - 92% Complete', () => {
     }
     
     // Test French
-    await page.goto('/fr/stores/ahmed-grocery');
+    await page.goto('/fr/stores/ahmed-store');
     await page.waitForLoadState('networkidle');
     
     console.log('✅ Multi-language support working');
   });
 
   test('📱 PWA Features (Service Worker & Manifest)', async ({ page }) => {
-    await page.goto('/stores/ahmed-grocery');
+    await page.goto('/stores/ahmed-store');
     
     // Check if service worker is registered
     const swRegistered = await page.evaluate(() => {
@@ -153,7 +153,7 @@ test.describe('Comprehensive Platform Test - 92% Complete', () => {
 
 test.describe('Platform Status Summary', () => {
   test('📋 Display Platform Completion Status', async ({ page }) => {
-    console.log('\n🎉 GROCERY PWA PLATFORM TEST SUMMARY');
+    console.log('\n🎉 MARKETPLACE PWA PLATFORM TEST SUMMARY');
     console.log('=====================================');
     console.log('✅ Multi-tenant SaaS architecture');
     console.log('✅ Next.js 15 + React 19 + TypeScript');

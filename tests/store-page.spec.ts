@@ -3,10 +3,10 @@ import { test, expect } from '@playwright/test';
 test.describe('Store Page', () => {
   test.describe('French Locale', () => {
     test('should display store in French', async ({ page }) => {
-      await page.goto('/stores/ahmed-grocery?locale=fr');
+      await page.goto('/stores/ahmed-store?locale=fr');
 
       // Check store header displays correctly
-      await expect(page.getByRole('heading', { name: 'Épicerie Ahmed' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Boutique Ahmed' })).toBeVisible();
 
       // Check French language toggle is active
       await expect(page.getByRole('link', { name: 'Français' })).toHaveClass(/bg-green-600/);
@@ -17,7 +17,7 @@ test.describe('Store Page', () => {
     });
 
     test('should display products with French names', async ({ page }) => {
-      await page.goto('/stores/ahmed-grocery?locale=fr');
+      await page.goto('/stores/ahmed-store?locale=fr');
       
       // Wait for products to load
       await page.waitForSelector('[data-testid="product-card"]', { timeout: 10000 }).catch(() => {
@@ -32,7 +32,7 @@ test.describe('Store Page', () => {
     });
 
     test('should switch to Arabic when Arabic toggle clicked', async ({ page }) => {
-      await page.goto('/stores/ahmed-grocery?locale=fr');
+      await page.goto('/stores/ahmed-store?locale=fr');
       
       // Click Arabic language toggle
       await page.getByRole('link', { name: 'العربية' }).click();
@@ -41,16 +41,16 @@ test.describe('Store Page', () => {
       await page.waitForLoadState('networkidle');
       
       // Should navigate to Arabic version
-      await expect(page).toHaveURL('/stores/ahmed-grocery?locale=ar');
+      await expect(page).toHaveURL('/stores/ahmed-store?locale=ar');
     });
   });
 
   test.describe('Arabic Locale', () => {
     test('should display store in Arabic', async ({ page }) => {
-      await page.goto('/stores/ahmed-grocery?locale=ar');
+      await page.goto('/stores/ahmed-store?locale=ar');
 
       // Check store header displays correctly
-      await expect(page.getByRole('heading', { name: 'بقالة أحمد' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'متجر أحمد' })).toBeVisible();
 
       // Check Arabic language toggle is active
       await expect(page.getByRole('link', { name: 'العربية' })).toHaveClass(/bg-green-600/);
@@ -61,7 +61,7 @@ test.describe('Store Page', () => {
     });
 
     test('should switch to French when French toggle clicked', async ({ page }) => {
-      await page.goto('/stores/ahmed-grocery?locale=ar');
+      await page.goto('/stores/ahmed-store?locale=ar');
       
       // Click French language toggle
       await page.getByRole('link', { name: 'Français' }).click();
@@ -70,13 +70,13 @@ test.describe('Store Page', () => {
       await page.waitForLoadState('networkidle');
       
       // Should navigate to French version
-      await expect(page).toHaveURL('/stores/ahmed-grocery?locale=fr');
+      await expect(page).toHaveURL('/stores/ahmed-store?locale=fr');
     });
   });
 
   test.describe('Store Information', () => {
     test('should display store contact information', async ({ page }) => {
-      await page.goto('/stores/ahmed-grocery?locale=fr');
+      await page.goto('/stores/ahmed-store?locale=fr');
 
       // Check store info section heading
       await expect(page.getByRole('heading', { name: 'Informations du magasin' })).toBeVisible();
@@ -90,7 +90,7 @@ test.describe('Store Page', () => {
 
   test.describe('Product Categories', () => {
     test('should display category navigation', async ({ page }) => {
-      await page.goto('/stores/ahmed-grocery?locale=fr');
+      await page.goto('/stores/ahmed-store?locale=fr');
       
       // Check if category buttons are displayed (without heading)
       const categoryButtons = page.locator('section button');
@@ -109,7 +109,7 @@ test.describe('Store Page', () => {
 
       // Should show Next.js default 404 page (no custom header)
       // Check that store-specific content is not present
-      const storeName = await page.getByRole('heading', { name: /Épicerie|بقالة/ }).count();
+      const storeName = await page.getByRole('heading', { name: /Boutique|متجر/ }).count();
       const featuredProducts = await page.getByRole('heading', { name: /Produits en vedette|المنتجات المميزة/ }).count();
 
       // Neither store name nor featured products section should exist

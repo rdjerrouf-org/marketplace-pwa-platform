@@ -2,7 +2,7 @@ import { test } from '@playwright/test'
 
 test('check authentication session after login', async ({ page }) => {
   console.log('🔐 Navigating to sign-in page...')
-  await page.goto('http://localhost:3003/stores/ahmed-grocery/auth/signin')
+  await page.goto('http://localhost:3003/stores/ahmed-store/auth/signin')
 
   console.log('🔐 Filling credentials...')
   await page.fill('input[name="email"]', 'user1@example.com')
@@ -12,7 +12,7 @@ test('check authentication session after login', async ({ page }) => {
   await page.click('button[type="submit"]')
 
   // Wait for redirect
-  await page.waitForURL('**/stores/ahmed-grocery', { timeout: 10000 })
+  await page.waitForURL('**/stores/ahmed-store', { timeout: 10000 })
   console.log('✅ Redirected to store page successfully')
 
   // Check cookies

@@ -10,7 +10,7 @@ test.describe('Login Flow', () => {
     console.log('🧪 Starting login test')
 
     // Navigate to sign in page
-    await page.goto('http://localhost:3001/stores/ahmed-grocery/auth/signin')
+    await page.goto('http://localhost:3001/stores/ahmed-store/auth/signin')
     console.log('🧪 On sign in page')
 
     // Fill in credentials
@@ -23,7 +23,7 @@ test.describe('Login Flow', () => {
     console.log('🧪 Submitted form')
 
     // Wait for redirect
-    await page.waitForURL('**/stores/ahmed-grocery', { timeout: 15000 })
+    await page.waitForURL('**/stores/ahmed-store', { timeout: 15000 })
     console.log('✅ Login successful!')
 
     // Verify we're logged in by checking for user menu or sign out button

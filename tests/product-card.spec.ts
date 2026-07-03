@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test.describe('Product Card Component', () => {
   test.beforeEach(async ({ page }) => {
     // Navigate to store page with products
-    await page.goto('/stores/ahmed-grocery?locale=fr');
+    await page.goto('/stores/ahmed-store?locale=fr');
   });
 
   test('should display product information correctly', async ({ page }) => {
@@ -86,7 +86,7 @@ test.describe('Product Card Component', () => {
   test.describe('Language Switching for Products', () => {
     test('should display Arabic product names when in Arabic locale', async ({ page }) => {
       // Switch to Arabic
-      await page.goto('/stores/ahmed-grocery?locale=ar');
+      await page.goto('/stores/ahmed-store?locale=ar');
       await page.waitForTimeout(2000);
 
       const productGrid = page.locator('[data-testid="product-grid"]');
@@ -132,7 +132,7 @@ test.describe('Product Card Component', () => {
     test('should display properly on mobile', async ({ page }) => {
       // Set mobile viewport
       await page.setViewportSize({ width: 375, height: 667 });
-      await page.goto('/stores/ahmed-grocery?locale=fr');
+      await page.goto('/stores/ahmed-store?locale=fr');
       await page.waitForTimeout(2000);
       
       // Product grid should adapt to mobile

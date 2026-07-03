@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 test.describe('Authenticated Checkout UI Test', () => {
   test('should display checkout page when logged in', async ({ page, context }) => {
     // Navigate to store
-    await page.goto('http://localhost:3000/stores/ahmed-grocery')
+    await page.goto('http://localhost:3000/stores/ahmed-store')
     await page.waitForLoadState('networkidle')
 
     // Add cart items via localStorage
@@ -59,7 +59,7 @@ test.describe('Authenticated Checkout UI Test', () => {
     ])
 
     // Try to navigate to checkout page
-    await page.goto('http://localhost:3000/stores/ahmed-grocery/checkout?locale=fr')
+    await page.goto('http://localhost:3000/stores/ahmed-store/checkout?locale=fr')
     await page.waitForLoadState('networkidle')
     await page.waitForTimeout(3000)
 
@@ -106,7 +106,7 @@ test.describe('Authenticated Checkout UI Test', () => {
 
   test('should display guest checkout form fields', async ({ page }) => {
     // Try accessing checkout URL parameters to understand the form
-    await page.goto('http://localhost:3000/stores/ahmed-grocery/checkout')
+    await page.goto('http://localhost:3000/stores/ahmed-store/checkout')
     await page.waitForTimeout(2000)
 
     // Even if redirected to login, capture the page structure

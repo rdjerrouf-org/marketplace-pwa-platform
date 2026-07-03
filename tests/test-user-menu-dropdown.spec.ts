@@ -2,12 +2,12 @@ import { test, expect } from '@playwright/test'
 
 test('verify user menu dropdown works correctly', async ({ page }) => {
   console.log('🔐 Step 1: Sign in as user1@example.com')
-  await page.goto('http://localhost:3003/stores/ahmed-grocery/auth/signin')
+  await page.goto('http://localhost:3003/stores/ahmed-store/auth/signin')
   await page.fill('input[name="email"]', 'user1@example.com')
   await page.fill('input[name="password"]', 'password123')
   await page.click('button[type="submit"]')
 
-  await page.waitForURL('**/stores/ahmed-grocery', { timeout: 10000 })
+  await page.waitForURL('**/stores/ahmed-store', { timeout: 10000 })
   console.log('✅ Successfully redirected to store page')
 
   // Wait for page to fully load

@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 test.describe('Store Page Visual Test', () => {
   test('should display store page correctly', async ({ page }) => {
     // Navigate to the store page
-    await page.goto('http://localhost:3000/stores/ahmed-grocery')
+    await page.goto('http://localhost:3000/stores/ahmed-store')
 
     // Wait for the page to load
     await page.waitForLoadState('networkidle')
@@ -13,7 +13,7 @@ test.describe('Store Page Visual Test', () => {
 
     // Take a screenshot
     await page.screenshot({
-      path: '/tmp/ahmed-grocery-store.png',
+      path: '/tmp/ahmed-store-store.png',
       fullPage: true
     })
 
@@ -49,7 +49,7 @@ test.describe('Store Page Visual Test', () => {
   })
 
   test('should display product images correctly', async ({ page }) => {
-    await page.goto('http://localhost:3000/stores/ahmed-grocery')
+    await page.goto('http://localhost:3000/stores/ahmed-store')
     await page.waitForLoadState('networkidle')
     await page.waitForTimeout(2000)
 
