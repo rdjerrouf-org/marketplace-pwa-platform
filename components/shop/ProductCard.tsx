@@ -252,7 +252,16 @@ export function ProductCard({ product, locale = 'fr', gradientIndex = 0, tenantI
         </div>
 
         {/* Add to cart button or quantity controls */}
-        {isMounted && quantity > 0 ? (
+        {product.hasVariants && tenantSlug ? (
+          /* Products with variants (sizes/colors) can't be quick-added — send the
+             shopper to the product page to choose options. */
+          <Link
+            href={`/stores/${tenantSlug}/product/${product.id}?locale=${locale}`}
+            className="block w-full py-3 px-4 rounded-xl font-bold text-center bg-green-600 hover:bg-green-700 text-white transition-all duration-200 hover:shadow-lg"
+          >
+            {locale === 'ar' ? 'اختر الخيارات' : 'Choisir les options'}
+          </Link>
+        ) : isMounted && quantity > 0 ? (
           <div className={`flex items-center justify-between bg-green-50 border-2 border-green-600 rounded-xl p-2 ${isRTL ? 'flex-row-reverse' : ''}`}>
             <button
               onClick={() => handleQuantityChange(quantity - 1)}

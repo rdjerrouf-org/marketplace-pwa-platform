@@ -16,6 +16,12 @@ export interface CartItem {
     price: number
     [key: string]: any
   }
+  variant?: {
+    id: string
+    name: string
+    price: number
+    [key: string]: any
+  }
   quantity: number
   tenantId: string
   addedAt: Date
@@ -52,7 +58,8 @@ export async function syncCartToDatabase(items: CartItem[], tenantId: string) {
       const result = await addToCart({
         product_id: item.product.id,
         tenant_id: item.tenantId,
-        quantity: item.quantity
+        quantity: item.quantity,
+        variant_id: item.variant?.id,
       })
 
       if (result.success) {

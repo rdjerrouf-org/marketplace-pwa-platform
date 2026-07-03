@@ -168,11 +168,17 @@ export function CartSidebar({ tenantId, tenantSlug, locale }: CartSidebarProps) 
                                         }
                                       </h3>
                                       <p className={`${isRTL ? 'mr-4' : 'ml-4'}`}>
-                                        {formatPrice(item.product.price * item.quantity)}
+                                        {formatPrice((item.variant?.price ?? item.product.price) * item.quantity)}
                                       </p>
                                     </div>
+                                    {/* Selected variant (size/color), if any */}
+                                    {item.variant && (
+                                      <p className="mt-0.5 text-xs text-gray-500">
+                                        {item.variant.name}
+                                      </p>
+                                    )}
                                     <p className="mt-1 text-sm text-gray-500">
-                                      {formatPrice(item.product.price)} {locale === 'ar' ? 'للوحدة' : 'par unité'}
+                                      {formatPrice(item.variant?.price ?? item.product.price)} {locale === 'ar' ? 'للوحدة' : 'par unité'}
                                     </p>
                                   </div>
                                   <div className={`flex flex-1 items-end justify-between text-sm ${isRTL ? 'flex-row-reverse' : ''}`}>
@@ -180,7 +186,7 @@ export function CartSidebar({ tenantId, tenantSlug, locale }: CartSidebarProps) 
                                       <Button
                                         variant="outline"
                                         size="sm"
-                                        onClick={() => handleQuantityChange(item.product.id, item.quantity - 1)}
+                                        onClick={() => handleQuantityChange(item.id, item.quantity - 1)}
                                         className="h-8 w-8 p-0"
                                       >
                                         <Minus className="h-4 w-4" />
@@ -191,7 +197,7 @@ export function CartSidebar({ tenantId, tenantSlug, locale }: CartSidebarProps) 
                                       <Button
                                         variant="outline"
                                         size="sm"
-                                        onClick={() => handleQuantityChange(item.product.id, item.quantity + 1)}
+                                        onClick={() => handleQuantityChange(item.id, item.quantity + 1)}
                                         className="h-8 w-8 p-0"
                                       >
                                         <Plus className="h-4 w-4" />
@@ -205,7 +211,7 @@ export function CartSidebar({ tenantId, tenantSlug, locale }: CartSidebarProps) 
                                           productId: item.product.id,
                                           productName: locale === 'ar' ? item.product.name_ar || item.product.name : item.product.name
                                         })
-                                        removeItem(item.product.id)
+                                        removeItem(item.id)
                                       }}
                                       className="font-medium text-red-600 hover:text-red-500 flex items-center gap-1"
                                     >

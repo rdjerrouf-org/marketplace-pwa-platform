@@ -2,22 +2,45 @@ import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import { Product } from '../utils/product'
 
-export interface CartItem {
+/**
+ * The selected variant carried on a cart line (size/color, etc.).
+ * Optional — grocery-style single-SKU products have no variant.
+ */
+export interface CartVariant {
   id: string
+  name: string                      // e.g. "M / Black"
+  price: number                     // whole DZD (overrides product price)
+  options: Record<string, string>   // { size, color }
+}
+
+export interface CartItem {
+  id: string                        // line id: product.id, or `${product.id}::${variant.id}`
   product: Product
+  variant?: CartVariant
   quantity: number
   tenantId: string
   addedAt: Date
+}
+
+/** The line id uniquely identifies a product+variant combination in the cart. */
+function lineId(productId: string, variant?: { id: string }): string {
+  return variant ? `${productId}::${variant.id}` : productId
+}
+
+/** Effective unit price for a line — the variant price when present, else the product price. */
+function unitPrice(item: CartItem): number {
+  return item.variant?.price ?? item.product.price
 }
 
 interface CartState {
   items: CartItem[]
   isOpen: boolean
 
-  // Actions
-  addItem: (product: Product, tenantId: string, quantity?: number) => void
-  removeItem: (productId: string) => void
-  updateQuantity: (productId: string, quantity: number) => void
+  // Actions — mutation methods operate on the LINE id (see lineId()), so the
+  // same product in two variants are independent lines.
+  addItem: (product: Product, tenantId: string, quantity?: number, variant?: CartVariant) => void
+  removeItem: (lineId: string) => void
+  updateQuantity: (lineId: string, quantity: number) => void
   clearCart: () => void
   clearTenantCart: (tenantId: string) => void
   toggleCart: () => void
@@ -29,7 +52,7 @@ interface CartState {
   getTotalPrice: () => number
   getTenantItems: (tenantId: string) => CartItem[]
   getTenantTotal: (tenantId: string) => number
-  getItemQuantity: (productId: string) => number
+  getItemQuantity: (lineId: string) => number
 }
 
 export const useCartStore = create<CartState>()(
@@ -38,119 +61,78 @@ export const useCartStore = create<CartState>()(
       items: [],
       isOpen: false,
 
-      addItem: (product: Product, tenantId: string, quantity = 1) => {
+      addItem: (product: Product, tenantId: string, quantity = 1, variant?: CartVariant) => {
+        const id = lineId(product.id, variant)
         console.log('🛒 Cart Store: Adding item to cart', {
-          productId: product.id,
-          productName: product.name,
-          quantity,
-          tenantId
+          lineId: id, productName: product.name, variant: variant?.name, quantity, tenantId
         })
 
         set((state) => {
           const existingItem = state.items.find(
-            (item) => item.product.id === product.id && item.tenantId === tenantId
+            (item) => item.id === id && item.tenantId === tenantId
           )
 
           if (existingItem) {
-            console.log('🛒 Cart Store: Item already exists, updating quantity', {
-              oldQuantity: existingItem.quantity,
-              newQuantity: existingItem.quantity + quantity
-            })
-            // Update quantity if item already exists
+            // Same product+variant already present — bump the quantity
             return {
               items: state.items.map((item) =>
-                item.product.id === product.id && item.tenantId === tenantId
+                item.id === id && item.tenantId === tenantId
                   ? { ...item, quantity: item.quantity + quantity }
                   : item
               ),
             }
-          } else {
-            console.log('🛒 Cart Store: Adding new item to cart')
-            // Add new item
-            const newItem: CartItem = {
-              id: `${product.id}-${tenantId}`,
-              product,
-              quantity,
-              tenantId,
-              addedAt: new Date(),
-            }
-            return {
-              items: [...state.items, newItem],
-            }
           }
-        })
 
-        const updatedState = get()
-        console.log('🛒 Cart Store: Cart updated', {
-          totalItems: updatedState.items.length,
-          totalQuantity: updatedState.getTotalItems()
+          // New line
+          const newItem: CartItem = {
+            id,
+            product,
+            variant,
+            quantity,
+            tenantId,
+            addedAt: new Date(),
+          }
+          return { items: [...state.items, newItem] }
         })
       },
 
-      removeItem: (productId: string) => {
-        console.log('🛒 Cart Store: Removing item', { productId })
+      removeItem: (id: string) => {
+        console.log('🛒 Cart Store: Removing line', { lineId: id })
         set((state) => ({
-          items: state.items.filter((item) => item.product.id !== productId),
+          items: state.items.filter((item) => item.id !== id),
         }))
-        console.log('🛒 Cart Store: Item removed, total items:', get().items.length)
       },
 
-      updateQuantity: (productId: string, quantity: number) => {
-        console.log('🛒 Cart Store: Updating quantity', { productId, quantity })
-
+      updateQuantity: (id: string, quantity: number) => {
         if (quantity <= 0) {
-          console.log('🛒 Cart Store: Quantity is 0, removing item')
-          get().removeItem(productId)
+          get().removeItem(id)
           return
         }
-
         set((state) => ({
           items: state.items.map((item) =>
-            item.product.id === productId
-              ? { ...item, quantity }
-              : item
+            item.id === id ? { ...item, quantity } : item
           ),
         }))
-        console.log('🛒 Cart Store: Quantity updated')
       },
 
-      clearCart: () => {
-        console.log('🛒 Cart Store: Clearing entire cart')
-        set({ items: [] })
-      },
+      clearCart: () => set({ items: [] }),
 
       clearTenantCart: (tenantId: string) => {
-        console.log('🛒 Cart Store: Clearing tenant cart', { tenantId })
         set((state) => ({
           items: state.items.filter((item) => item.tenantId !== tenantId),
         }))
       },
 
-      toggleCart: () => {
-        const currentState = get().isOpen
-        console.log('🛒 Cart Store: Toggling cart', { wasOpen: currentState, willBeOpen: !currentState })
-        set((state) => ({ isOpen: !state.isOpen }))
-      },
-
-      openCart: () => {
-        console.log('🛒 Cart Store: Opening cart sidebar')
-        set({ isOpen: true })
-      },
-
-      closeCart: () => {
-        console.log('🛒 Cart Store: Closing cart sidebar')
-        set({ isOpen: false })
-      },
+      toggleCart: () => set((state) => ({ isOpen: !state.isOpen })),
+      openCart: () => set({ isOpen: true }),
+      closeCart: () => set({ isOpen: false }),
 
       getTotalItems: () => {
         return get().items.reduce((total, item) => total + item.quantity, 0)
       },
 
       getTotalPrice: () => {
-        return get().items.reduce(
-          (total, item) => total + (item.product.price * item.quantity),
-          0
-        )
+        return get().items.reduce((total, item) => total + unitPrice(item) * item.quantity, 0)
       },
 
       getTenantItems: (tenantId: string) => {
@@ -159,18 +141,17 @@ export const useCartStore = create<CartState>()(
 
       getTenantTotal: (tenantId: string) => {
         return get().getTenantItems(tenantId).reduce(
-          (total, item) => total + (item.product.price * item.quantity),
-          0
+          (total, item) => total + unitPrice(item) * item.quantity, 0
         )
       },
 
-      getItemQuantity: (productId: string) => {
-        const item = get().items.find((item) => item.product.id === productId)
+      getItemQuantity: (id: string) => {
+        const item = get().items.find((item) => item.id === id)
         return item ? item.quantity : 0
       },
     }),
     {
-      name: 'grocery-cart-storage',
+      name: 'marketplace-cart-storage',
       storage: createJSONStorage(() => localStorage),
       // Only persist cart items, not UI state
       partialize: (state) => ({ items: state.items }),

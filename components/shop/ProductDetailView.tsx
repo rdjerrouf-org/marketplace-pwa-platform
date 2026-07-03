@@ -25,7 +25,39 @@ export function ProductDetailView({ product, relatedProducts, tenant, locale }: 
   const [isWishlisted, setIsWishlisted] = useState(false)
 
   const { addItem, getItemQuantity, updateQuantity } = useCartStore()
-  const cartQuantity = getItemQuantity(product.id)
+
+  // --- Variant handling (sizes/colors). Empty for simple products. ---
+  const variants = product.variants ?? []
+  const hasVariants = variants.length > 0
+
+  // Build option groups from each variant's options, e.g. { size: [S,M,L], color: [Black,White] }
+  const optionGroups: Record<string, string[]> = {}
+  for (const v of variants) {
+    for (const [key, val] of Object.entries(v.options || {})) {
+      if (!optionGroups[key]) optionGroups[key] = []
+      if (val && !optionGroups[key].includes(val)) optionGroups[key].push(val)
+    }
+  }
+
+  // Currently selected option value per group (e.g. { size: "M", color: "Black" })
+  const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({})
+
+  // The variant whose options match ALL current selections (undefined until complete)
+  const selectedVariant = hasVariants
+    ? variants.find(v =>
+        Object.keys(optionGroups).every(k => v.options?.[k] === selectedOptions[k])
+      )
+    : undefined
+
+  // Line id must match the cart store's identity scheme (product or product::variant)
+  const currentLineId = selectedVariant ? `${product.id}::${selectedVariant.id}` : product.id
+  const cartQuantity = hasVariants && !selectedVariant ? 0 : getItemQuantity(currentLineId)
+
+  // Price shown reflects the chosen variant when available
+  const displayPrice = selectedVariant?.price ?? product.price
+  // For variant products, "in stock" follows the selected variant's stock
+  const availableStock = selectedVariant ? selectedVariant.stock : product.stock
+  const canAddToCart = hasVariants ? !!selectedVariant && availableStock > 0 : product.isAvailable
 
   const isRTL = locale === 'ar'
   const name = getDisplayName(product, locale)
@@ -35,16 +67,20 @@ export function ProductDetailView({ product, relatedProducts, tenant, locale }: 
   const images = product.imageUrl ? [product.imageUrl] : ['/placeholder-product.jpg']
 
   const handleAddToCart = () => {
-    addItem(product, tenant.id, quantity)
+    // Pass the chosen variant (if any) so the cart line is variant-specific
+    addItem(
+      product,
+      tenant.id,
+      quantity,
+      selectedVariant
+        ? { id: selectedVariant.id, name: selectedVariant.name, price: selectedVariant.price, options: selectedVariant.options }
+        : undefined
+    )
     setQuantity(1) // Reset quantity after adding
   }
 
   const handleCartQuantityChange = (newQuantity: number) => {
-    if (newQuantity <= 0) {
-      updateQuantity(product.id, 0)
-    } else {
-      updateQuantity(product.id, newQuantity)
-    }
+    updateQuantity(currentLineId, newQuantity <= 0 ? 0 : newQuantity)
   }
 
   const handleShare = async () => {
@@ -178,7 +214,7 @@ export function ProductDetailView({ product, relatedProducts, tenant, locale }: 
                   </>
                 ) : (
                   <span className="text-3xl font-bold text-gray-900">
-                    {formatPrice(product.price)}
+                    {formatPrice(hasVariants ? displayPrice : product.price)}
                   </span>
                 )}
               </div>
@@ -187,13 +223,17 @@ export function ProductDetailView({ product, relatedProducts, tenant, locale }: 
               </p>
             </div>
 
-            {/* Stock Status */}
+            {/* Stock Status (follows the selected variant when applicable) */}
             <div className={`flex items-center gap-2 ${isRTL ? 'flex-row-reverse' : ''}`}>
-              {product.isAvailable && product.stock > 0 ? (
+              {hasVariants && !selectedVariant ? (
+                <span className="text-gray-500 font-medium">
+                  {locale === 'ar' ? 'اختر الخيارات لعرض التوفر' : 'Choisissez les options pour voir la disponibilité'}
+                </span>
+              ) : availableStock > 0 ? (
                 <>
                   <Check className="w-5 h-5 text-green-600" />
                   <span className="text-green-600 font-medium">
-                    {product.stock} {locale === 'ar' ? 'متوفر في المخزن' : 'en stock'}
+                    {availableStock} {locale === 'ar' ? 'متوفر في المخزن' : 'en stock'}
                   </span>
                 </>
               ) : (
@@ -202,6 +242,42 @@ export function ProductDetailView({ product, relatedProducts, tenant, locale }: 
                 </span>
               )}
             </div>
+
+            {/* Variant selectors (sizes/colors) */}
+            {hasVariants && (
+              <div className="space-y-4">
+                {Object.entries(optionGroups).map(([groupKey, values]) => (
+                  <div key={groupKey}>
+                    <label className="block text-sm font-medium text-gray-700 mb-2 capitalize">
+                      {groupKey === 'size'
+                        ? (locale === 'ar' ? 'المقاس' : 'Taille')
+                        : groupKey === 'color'
+                        ? (locale === 'ar' ? 'اللون' : 'Couleur')
+                        : groupKey}
+                    </label>
+                    <div className={`flex flex-wrap gap-2 ${isRTL ? 'flex-row-reverse' : ''}`}>
+                      {values.map((value) => {
+                        const selected = selectedOptions[groupKey] === value
+                        return (
+                          <button
+                            key={value}
+                            type="button"
+                            onClick={() => setSelectedOptions(prev => ({ ...prev, [groupKey]: value }))}
+                            className={`px-4 py-2 rounded-lg border-2 text-sm font-medium transition-colors ${
+                              selected
+                                ? 'border-green-600 bg-green-50 text-green-700'
+                                : 'border-gray-300 text-gray-700 hover:border-gray-400'
+                            }`}
+                          >
+                            {value}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
 
             {/* Description */}
             {description && (
@@ -243,7 +319,7 @@ export function ProductDetailView({ product, relatedProducts, tenant, locale }: 
                     </span>
                     <button
                       onClick={() => handleCartQuantityChange(cartQuantity + 1)}
-                      disabled={!product.isAvailable}
+                      disabled={!canAddToCart}
                       className="p-2 hover:bg-green-100 rounded-full transition-colors disabled:opacity-50"
                     >
                       <Plus className="w-5 h-5 text-green-600" />
@@ -277,14 +353,16 @@ export function ProductDetailView({ product, relatedProducts, tenant, locale }: 
                   {/* Add to Cart Button */}
                   <Button
                     onClick={handleAddToCart}
-                    disabled={!product.isAvailable}
+                    disabled={!canAddToCart}
                     className="w-full h-12 text-lg font-semibold"
                     size="lg"
                   >
                     <div className={`flex items-center justify-center gap-3 ${isRTL ? 'flex-row-reverse' : ''}`}>
                       <ShoppingCart className="w-5 h-5" />
                       <span>
-                        {product.isAvailable
+                        {hasVariants && !selectedVariant
+                          ? (locale === 'ar' ? 'اختر الخيارات' : 'Choisissez les options')
+                          : canAddToCart
                           ? (locale === 'ar' ? 'إضافة للسلة' : 'Ajouter au panier')
                           : (locale === 'ar' ? 'غير متوفر' : 'Non disponible')
                         }

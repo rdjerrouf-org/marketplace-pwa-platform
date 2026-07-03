@@ -154,3 +154,44 @@ export async function getProductById(productId: string): Promise<DbProduct | nul
 
   return product
 }
+
+type DbVariant = Database['public']['Tables']['product_variants']['Row']
+
+/** Fetch the active variants (sizes/colors) for a single product. */
+export async function getProductVariants(productId: string): Promise<DbVariant[]> {
+  const supabase = await createServerClient()
+
+  const { data, error } = await supabase
+    .from('product_variants')
+    .select('*')
+    .eq('product_id', productId)
+    .eq('is_active', true)
+    .order('is_default', { ascending: false })
+
+  if (error || !data) {
+    return []
+  }
+
+  return data
+}
+
+/**
+ * Return the set of product ids (within a tenant) that have at least one active
+ * variant. Used by product listings to decide whether a card should quick-add
+ * or send the shopper to the product page to choose options.
+ */
+export async function getProductIdsWithVariants(tenantId: string): Promise<Set<string>> {
+  const supabase = await createServerClient()
+
+  const { data, error } = await supabase
+    .from('product_variants')
+    .select('product_id')
+    .eq('tenant_id', tenantId)
+    .eq('is_active', true)
+
+  if (error || !data) {
+    return new Set()
+  }
+
+  return new Set(data.map(row => row.product_id).filter(Boolean) as string[])
+}

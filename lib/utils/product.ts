@@ -1,6 +1,20 @@
 import { Database } from '@/lib/supabase/types'
 
 type DbProduct = Database['public']['Tables']['products']['Row']
+type DbVariant = Database['public']['Tables']['product_variants']['Row']
+
+/**
+ * A purchasable variant of a product (e.g. a size/color combination).
+ * `options` holds the structured attributes ({ size, color }) from the
+ * product_variants.options jsonb column.
+ */
+export interface ProductVariant {
+  id: string
+  name: string                      // variant_name, e.g. "M / Black"
+  price: number                     // whole DZD
+  options: Record<string, string>   // e.g. { size: "M", color: "Black" }
+  stock: number
+}
 
 export interface FrontendProduct {
   id: string
@@ -17,6 +31,22 @@ export interface FrontendProduct {
   stock: number
   isAvailable: boolean
   categoryId?: string
+  // Variants (optional). Empty/undefined = a simple single-SKU product.
+  variants?: ProductVariant[]
+  hasVariants?: boolean
+}
+
+/** Map raw product_variants rows to the frontend ProductVariant shape. */
+export function dbVariantsToFrontend(dbVariants: DbVariant[]): ProductVariant[] {
+  return dbVariants
+    .filter(v => v.is_active !== false)
+    .map(v => ({
+      id: v.id,
+      name: v.variant_name || '',
+      price: Number(v.price ?? 0),
+      options: (v.options as Record<string, string>) || {},
+      stock: v.stock_quantity ?? 0,
+    }))
 }
 
 export function dbProductsToFrontend(dbProducts: DbProduct[]): FrontendProduct[] {

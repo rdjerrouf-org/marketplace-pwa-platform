@@ -54,11 +54,19 @@ export async function createOrder(input: z.infer<typeof checkoutSchema>) {
         id,
         quantity,
         product_id,
+        variant_id,
         products (
           id,
           name,
           name_ar,
           name_fr,
+          price,
+          stock_quantity,
+          is_active
+        ),
+        product_variants (
+          id,
+          variant_name,
           price,
           stock_quantity,
           is_active
@@ -87,13 +95,20 @@ export async function createOrder(input: z.infer<typeof checkoutSchema>) {
 
     for (const item of cartItems) {
       const product = item.products as any
+      // The selected variant (size/color), if this cart line has one
+      const variant = (item as any).product_variants as any
+
+      // When a variant is chosen, its price/stock override the product's
+      const effectivePrice = variant?.price ?? product?.price
+      const availableStock = variant ? variant.stock_quantity : product?.stock_quantity
 
       console.log('📦 Server: Processing item:', {
         productId: product?.id,
         productName: product?.name,
+        variant: variant?.variant_name,
         quantity: item.quantity,
-        price: product?.price,
-        inStock: product?.stock_quantity,
+        price: effectivePrice,
+        inStock: availableStock,
         isActive: product?.is_active
       })
 
@@ -102,22 +117,25 @@ export async function createOrder(input: z.infer<typeof checkoutSchema>) {
         return { success: false, error: `Product ${product?.name || 'unknown'} is no longer available` }
       }
 
-      if (product.stock_quantity < item.quantity) {
+      if (availableStock < item.quantity) {
         console.error('🔴 Server: Insufficient stock:', {
           product: product.name,
+          variant: variant?.variant_name,
           requested: item.quantity,
-          available: product.stock_quantity
+          available: availableStock
         })
-        return { success: false, error: `Insufficient stock for ${product.name}. Available: ${product.stock_quantity}` }
+        return { success: false, error: `Insufficient stock for ${product.name}${variant ? ` (${variant.variant_name})` : ''}. Available: ${availableStock}` }
       }
 
-      const itemTotal = product.price * item.quantity
+      const itemTotal = effectivePrice * item.quantity
       subtotal += itemTotal
 
       orderItems.push({
         product_id: product.id,
+        variant_id: variant?.id ?? null,
+        variant_name: variant?.variant_name ?? null,
         quantity: item.quantity,
-        unit_price: product.price,
+        unit_price: effectivePrice,
         total_price: itemTotal,
         product_name: product.name,
       })
@@ -228,19 +246,28 @@ export async function createOrder(input: z.infer<typeof checkoutSchema>) {
 
     console.log('📦 Server: Order items added successfully')
 
-    // Update product stock
-    console.log('📦 Server: Updating product stock...')
+    // Update stock — decrement the variant's stock when a variant was ordered,
+    // otherwise the product's own stock.
+    console.log('📦 Server: Updating stock...')
     for (const item of cartItems) {
       const product = item.products as any
-      const newStock = product.stock_quantity - item.quantity
-      console.log(`📦 Server: Updating ${product.name}: ${product.stock_quantity} → ${newStock}`)
+      const variant = (item as any).product_variants as any
 
-      await supabase
-        .from('products')
-        .update({
-          stock_quantity: newStock
-        })
-        .eq('id', product.id)
+      if (variant) {
+        const newStock = variant.stock_quantity - item.quantity
+        console.log(`📦 Server: Updating ${product.name} (${variant.variant_name}): ${variant.stock_quantity} → ${newStock}`)
+        await supabase
+          .from('product_variants')
+          .update({ stock_quantity: newStock })
+          .eq('id', variant.id)
+      } else {
+        const newStock = product.stock_quantity - item.quantity
+        console.log(`📦 Server: Updating ${product.name}: ${product.stock_quantity} → ${newStock}`)
+        await supabase
+          .from('products')
+          .update({ stock_quantity: newStock })
+          .eq('id', product.id)
+      }
     }
 
     console.log('📦 Server: Stock updated successfully')

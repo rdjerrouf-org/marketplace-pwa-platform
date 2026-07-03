@@ -1,8 +1,8 @@
 import { notFound } from 'next/navigation'
 import { StoreLayout } from '@/components/layout/StoreLayout'
 import { ProductDetailView } from '@/components/shop/ProductDetailView'
-import { getTenantBySlug, getCategoriesByTenant, getProductById, getProductsByCategory } from '@/lib/supabase/queries'
-import { dbProductsToFrontend } from '@/lib/utils/product'
+import { getTenantBySlug, getCategoriesByTenant, getProductById, getProductsByCategory, getProductVariants, getProductIdsWithVariants } from '@/lib/supabase/queries'
+import { dbProductsToFrontend, dbVariantsToFrontend } from '@/lib/utils/product'
 
 interface ProductDetailPageProps {
   params: {
@@ -36,6 +36,14 @@ export default async function ProductDetailPage({ params, searchParams }: Produc
 
   const product = dbProductsToFrontend([dbProduct])[0]
 
+  // Attach this product's variants (sizes/colors) for the purchase selector
+  const dbVariants = await getProductVariants(productId)
+  product.variants = dbVariantsToFrontend(dbVariants)
+  product.hasVariants = product.variants.length > 0
+
+  // Set of product ids in this store that have variants — used to mark related cards
+  const variantProductIds = await getProductIdsWithVariants(tenant.id)
+
   // Get related products from the same category
   let relatedProducts: ReturnType<typeof dbProductsToFrontend> = []
   if (dbProduct.category_id) {
@@ -43,6 +51,8 @@ export default async function ProductDetailPage({ params, searchParams }: Produc
     // Filter out current product and limit to 4
     const filteredProducts = dbRelatedProducts.filter(p => p.id !== productId).slice(0, 4)
     relatedProducts = dbProductsToFrontend(filteredProducts)
+    // Mark which related products have variants (so their cards say "Choose options")
+    relatedProducts.forEach(p => { p.hasVariants = variantProductIds.has(p.id) })
   }
 
   return (

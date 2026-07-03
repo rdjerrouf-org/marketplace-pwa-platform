@@ -8,6 +8,7 @@ const cartItemSchema = z.object({
   product_id: z.string().uuid(),
   tenant_id: z.string().uuid(),
   quantity: z.number().int().positive(),
+  variant_id: z.string().uuid().optional(),
 })
 
 export async function addToCart(input: z.infer<typeof cartItemSchema>) {
@@ -39,14 +40,20 @@ export async function addToCart(input: z.infer<typeof cartItemSchema>) {
       return { success: false, error: 'Insufficient stock' }
     }
 
-    // Check if item already exists in cart
-    const { data: existingItem } = await supabase
+    // Check if the same product+variant already exists in the cart.
+    // A null variant and a specific variant are treated as distinct lines.
+    let existingQuery = supabase
       .from('cart_items')
       .select('id, quantity')
       .eq('user_id', user.id)
       .eq('product_id', validated.product_id)
       .eq('tenant_id', validated.tenant_id)
-      .single()
+
+    existingQuery = validated.variant_id
+      ? existingQuery.eq('variant_id', validated.variant_id)
+      : existingQuery.is('variant_id', null)
+
+    const { data: existingItem } = await existingQuery.single()
 
     if (existingItem) {
       // Update existing cart item
@@ -73,6 +80,7 @@ export async function addToCart(input: z.infer<typeof cartItemSchema>) {
           product_id: validated.product_id,
           tenant_id: validated.tenant_id,
           quantity: validated.quantity,
+          variant_id: validated.variant_id ?? null,
         })
 
       if (error) {
