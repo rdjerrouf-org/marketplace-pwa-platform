@@ -37,6 +37,19 @@ interface ProductFormData {
   image_url?: string
 }
 
+/**
+ * A single product variant (e.g. a specific size/color combination for apparel,
+ * or a finish/dimension option for furniture). Stored in the `product_variants`
+ * table with `options` as jsonb ({ size, color }). Each variant carries its own
+ * price and stock so a store can sell "M / Black" independently of "L / White".
+ */
+interface ProductVariant {
+  size: string          // e.g. "M", "42" — free text, vertical-agnostic
+  color: string         // e.g. "Black", "Bleu"
+  price: number         // whole DZD; falls back to product price if 0
+  stock_quantity: number
+}
+
 interface ProductFormProps {
   tenants: Tenant[]
   categories: Category[]
@@ -82,12 +95,37 @@ export default function ProductForm({
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  // Optional product variants (sizes/colors). Empty = a simple single-SKU product.
+  const [variants, setVariants] = useState<ProductVariant[]>([])
+
+  // Add a blank variant row for the owner to fill in
+  const addVariant = () => {
+    setVariants(prev => [...prev, { size: '', color: '', price: 0, stock_quantity: 0 }])
+  }
+
+  // Remove the variant row at the given index
+  const removeVariant = (index: number) => {
+    setVariants(prev => prev.filter((_, i) => i !== index))
+  }
+
+  // Update one field of the variant at the given index
+  const updateVariant = (index: number, field: keyof ProductVariant, value: string) => {
+    setVariants(prev => prev.map((v, i) =>
+      i === index
+        ? { ...v, [field]: field === 'price' || field === 'stock_quantity' ? Number(value) || 0 : value }
+        : v
+    ))
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
     setError(null)
 
     try {
+      // Only variants with at least a size or a color are meaningful
+      const filledVariants = variants.filter(v => v.size.trim() || v.color.trim())
+
       if (isEditing && productId) {
         const { error } = await supabase
           .from('products')
@@ -96,11 +134,45 @@ export default function ProductForm({
 
         if (error) throw error
       } else {
-        const { error } = await supabase
+        // Insert the product and get its id so we can attach variants
+        const { data: created, error } = await supabase
           .from('products')
           .insert([formData])
+          .select('id')
+          .single()
 
         if (error) throw error
+
+        // Persist any variants into product_variants (tenant-scoped, RLS-protected)
+        if (created && filledVariants.length > 0) {
+          const variantRows = filledVariants.map((v, i) => {
+            // Human-readable label from the non-empty option parts, e.g. "M / Black"
+            const label = [v.size.trim(), v.color.trim()].filter(Boolean).join(' / ')
+            return {
+              tenant_id: formData.tenant_id,
+              product_id: created.id,
+              variant_name: label,
+              // Structured options for filtering/display; omit empty keys
+              options: {
+                ...(v.size.trim() ? { size: v.size.trim() } : {}),
+                ...(v.color.trim() ? { color: v.color.trim() } : {}),
+              },
+              // Fall back to the product's base price when a variant price isn't set
+              price: v.price > 0 ? v.price : formData.price,
+              stock_quantity: v.stock_quantity,
+              sku: `VAR-${Date.now()}-${i}`,
+              is_default: i === 0,   // first variant is the default selection
+              is_active: true,
+            }
+          })
+
+          const { error: variantError } = await supabase
+            .from('product_variants')
+            .insert(variantRows)
+
+          // If variants fail, surface it but the product already exists
+          if (variantError) throw variantError
+        }
       }
 
       // Redirect based on admin type
@@ -406,6 +478,93 @@ export default function ProductForm({
             Active
           </label>
         </div>
+      </div>
+
+      {/* Variants (sizes / colors) — optional. For apparel, shoes, furniture, etc. */}
+      <div className="border-t border-gray-200 pt-6">
+        <div className={`flex items-center justify-between ${isRTL ? 'flex-row-reverse' : ''}`}>
+          <div>
+            <h3 className="text-sm font-medium text-gray-900">
+              {locale === 'ar' ? 'المتغيرات (المقاسات / الألوان)' : 'Variantes (tailles / couleurs)'}
+            </h3>
+            <p className="text-xs text-gray-500">
+              {locale === 'ar'
+                ? 'اختياري — أضف مقاسات أو ألوانًا لكل منها مخزون وسعر خاص'
+                : 'Optionnel — ajoutez des tailles ou couleurs avec leur propre stock et prix'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={addVariant}
+            className="px-3 py-1.5 text-sm border border-gray-300 rounded-md hover:bg-gray-50"
+          >
+            {locale === 'ar' ? '+ إضافة متغير' : '+ Ajouter une variante'}
+          </button>
+        </div>
+
+        {variants.length > 0 && (
+          <div className="mt-4 space-y-3">
+            {/* Column headers */}
+            <div className="grid grid-cols-12 gap-2 text-xs font-medium text-gray-500 px-1">
+              <div className="col-span-3">{locale === 'ar' ? 'المقاس' : 'Taille'}</div>
+              <div className="col-span-3">{locale === 'ar' ? 'اللون' : 'Couleur'}</div>
+              <div className="col-span-3">{locale === 'ar' ? 'السعر (دج)' : 'Prix (DZD)'}</div>
+              <div className="col-span-2">{locale === 'ar' ? 'المخزون' : 'Stock'}</div>
+              <div className="col-span-1"></div>
+            </div>
+
+            {variants.map((variant, index) => (
+              <div key={index} className="grid grid-cols-12 gap-2 items-center">
+                <input
+                  type="text"
+                  aria-label="size"
+                  placeholder={locale === 'ar' ? 'M، 42...' : 'M, 42...'}
+                  value={variant.size}
+                  onChange={(e) => updateVariant(index, 'size', e.target.value)}
+                  className="col-span-3 rounded-md border-gray-300 shadow-sm text-sm focus:border-blue-500 focus:ring-blue-500"
+                />
+                <input
+                  type="text"
+                  aria-label="color"
+                  placeholder={locale === 'ar' ? 'أسود، أبيض...' : 'Noir, Blanc...'}
+                  value={variant.color}
+                  onChange={(e) => updateVariant(index, 'color', e.target.value)}
+                  className="col-span-3 rounded-md border-gray-300 shadow-sm text-sm focus:border-blue-500 focus:ring-blue-500"
+                />
+                <input
+                  type="number"
+                  aria-label="variant price"
+                  min="0"
+                  placeholder={String(formData.price || 0)}
+                  value={variant.price || ''}
+                  onChange={(e) => updateVariant(index, 'price', e.target.value)}
+                  className="col-span-3 rounded-md border-gray-300 shadow-sm text-sm focus:border-blue-500 focus:ring-blue-500"
+                />
+                <input
+                  type="number"
+                  aria-label="variant stock"
+                  min="0"
+                  value={variant.stock_quantity || ''}
+                  onChange={(e) => updateVariant(index, 'stock_quantity', e.target.value)}
+                  className="col-span-2 rounded-md border-gray-300 shadow-sm text-sm focus:border-blue-500 focus:ring-blue-500"
+                />
+                <button
+                  type="button"
+                  onClick={() => removeVariant(index)}
+                  aria-label="remove variant"
+                  className="col-span-1 text-red-500 hover:text-red-700 text-sm"
+                >
+                  ✕
+                </button>
+              </div>
+            ))}
+            <p className="text-xs text-gray-400">
+              {locale === 'ar'
+                ? 'اترك سعر المتغير فارغًا لاستخدام سعر المنتج الأساسي.'
+                : 'Laissez le prix d’une variante vide pour utiliser le prix de base du produit.'}
+            </p>
+          </div>
+        )}
       </div>
 
       {/* Submit Buttons */}
