@@ -4,6 +4,7 @@ import { useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Upload, X, Image as ImageIcon } from 'lucide-react'
 import Image from 'next/image'
+import { compressImage, validateImageFile, formatFileSize, IMAGE_PRESETS } from '@/lib/utils/image-compression'
 
 interface ImageUploadProps {
   value?: string
@@ -35,33 +36,38 @@ export default function ImageUpload({
 
     setError(null)
 
-    // Validate file size
-    if (file.size > maxSize * 1024 * 1024) {
-      setError(`File size must be less than ${maxSize}MB`)
-      return
-    }
-
-    // Validate file type
-    if (!file.type.startsWith('image/')) {
-      setError('Please select an image file')
+    // Validate type + a generous original-size cap (we compress it down after)
+    const validation = validateImageFile(file)
+    if (!validation.valid) {
+      setError(validation.error || 'Invalid image file')
       return
     }
 
     try {
       setUploading(true)
 
-      // Generate unique filename
+      // Compress + resize to WebP in the browser before upload.
+      // Cuts Supabase storage + egress and speeds up loads on slow networks.
+      const compressed = await compressImage(file, IMAGE_PRESETS.display)
+      console.log(
+        `🗜️ ImageUpload: ${formatFileSize(compressed.originalSize)} → ` +
+        `${formatFileSize(compressed.compressedSize)} (${compressed.compressionRatio}% smaller)`
+      )
+      const uploadFile = compressed.file
+
+      // Generate unique filename using the compressed format (webp/jpeg)
       const timestamp = Date.now()
       const randomString = Math.random().toString(36).substring(2, 8)
-      const fileExt = file.name.split('.').pop()
-      const fileName = `${timestamp}-${randomString}.${fileExt}`
+      const fileName = `${timestamp}-${randomString}.${compressed.format}`
       const filePath = folder ? `${folder}/${fileName}` : fileName
 
-      // Upload file to Supabase Storage
+      // Upload the compressed file to Supabase Storage.
+      // Long cache lifetime — image URLs are content-addressed (unique names).
       const { data, error: uploadError } = await supabase.storage
         .from(bucket)
-        .upload(filePath, file, {
-          cacheControl: '3600',
+        .upload(filePath, uploadFile, {
+          cacheControl: '31536000', // 1 year
+          contentType: uploadFile.type,
           upsert: false
         })
 
@@ -165,7 +171,7 @@ export default function ImageUpload({
                 </>
               )}
               <p className="text-xs text-gray-500 mt-1">
-                Max size: {maxSize}MB • Formats: JPG, PNG, WebP
+                Auto-optimized to WebP • JPG, PNG, WebP, AVIF
               </p>
             </div>
           )}
