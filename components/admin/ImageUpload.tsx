@@ -4,11 +4,18 @@ import { useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Upload, X, Image as ImageIcon } from 'lucide-react'
 import Image from 'next/image'
-import { compressImage, validateImageFile, formatFileSize, IMAGE_PRESETS } from '@/lib/utils/image-compression'
+import { generateImageVariants, validateImageFile, formatFileSize } from '@/lib/utils/image-compression'
+
+/** URLs for the stored responsive variants of an uploaded image. */
+export interface UploadedImageVariants {
+  display: string
+  thumbnail: string
+}
 
 interface ImageUploadProps {
   value?: string
-  onChange: (url: string) => void
+  // `url` is the main (display) URL; `variants` carries the responsive set.
+  onChange: (url: string, variants?: UploadedImageVariants) => void
   bucket: 'product-images' | 'category-images'
   folder?: string
   accept?: string
@@ -46,41 +53,44 @@ export default function ImageUpload({
     try {
       setUploading(true)
 
-      // Compress + resize to WebP in the browser before upload.
-      // Cuts Supabase storage + egress and speeds up loads on slow networks.
-      const compressed = await compressImage(file, IMAGE_PRESETS.display)
+      // Compress + resize to two WebP variants in the browser (no server load):
+      //   display   ~800px  — product detail
+      //   thumbnail ~300px  — grids/cards
+      // We skip storing the heavy original to save storage/egress.
+      const variants = await generateImageVariants(file)
       console.log(
-        `🗜️ ImageUpload: ${formatFileSize(compressed.originalSize)} → ` +
-        `${formatFileSize(compressed.compressedSize)} (${compressed.compressionRatio}% smaller)`
+        `🗜️ ImageUpload: ${formatFileSize(variants.display.originalSize)} → ` +
+        `display ${formatFileSize(variants.display.compressedSize)}, ` +
+        `thumb ${formatFileSize(variants.thumbnail.compressedSize)}`
       )
-      const uploadFile = compressed.file
 
-      // Generate unique filename using the compressed format (webp/jpeg)
+      // Shared base name so the two variants are grouped; distinct suffixes
       const timestamp = Date.now()
       const randomString = Math.random().toString(36).substring(2, 8)
-      const fileName = `${timestamp}-${randomString}.${compressed.format}`
-      const filePath = folder ? `${folder}/${fileName}` : fileName
+      const base = folder ? `${folder}/${timestamp}-${randomString}` : `${timestamp}-${randomString}`
 
-      // Upload the compressed file to Supabase Storage.
-      // Long cache lifetime — image URLs are content-addressed (unique names).
-      const { data, error: uploadError } = await supabase.storage
-        .from(bucket)
-        .upload(filePath, uploadFile, {
-          cacheControl: '31536000', // 1 year
-          contentType: uploadFile.type,
-          upsert: false
-        })
-
-      if (uploadError) {
-        throw uploadError
+      // Upload one compressed variant and return its public URL
+      const uploadVariant = async (compressedFile: File, suffix: string, format: string) => {
+        const filePath = `${base}-${suffix}.${format}`
+        const { error: uploadError } = await supabase.storage
+          .from(bucket)
+          .upload(filePath, compressedFile, {
+            cacheControl: '31536000', // 1 year — filenames are unique
+            contentType: compressedFile.type,
+            upsert: false,
+          })
+        if (uploadError) throw uploadError
+        return supabase.storage.from(bucket).getPublicUrl(filePath).data.publicUrl
       }
 
-      // Get public URL
-      const { data: { publicUrl } } = supabase.storage
-        .from(bucket)
-        .getPublicUrl(filePath)
+      // Upload both variants in parallel
+      const [displayUrl, thumbnailUrl] = await Promise.all([
+        uploadVariant(variants.display.file, 'display', variants.display.format),
+        uploadVariant(variants.thumbnail.file, 'thumb', variants.thumbnail.format),
+      ])
 
-      onChange(publicUrl)
+      // Main URL is the display variant; pass the responsive set alongside
+      onChange(displayUrl, { display: displayUrl, thumbnail: thumbnailUrl })
     } catch (err) {
       console.error('Upload error:', err)
       setError(err instanceof Error ? err.message : 'Upload failed')

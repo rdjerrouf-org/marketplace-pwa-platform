@@ -34,6 +34,8 @@ export interface FrontendProduct {
   // Variants (optional). Empty/undefined = a simple single-SKU product.
   variants?: ProductVariant[]
   hasVariants?: boolean
+  // Responsive image variants (from products.images jsonb) for srcSet display
+  imageVariants?: { display?: string; thumbnail?: string }
 }
 
 /** Map raw product_variants rows to the frontend ProductVariant shape. */
@@ -64,7 +66,14 @@ export function dbProductsToFrontend(dbProducts: DbProduct[]): FrontendProduct[]
     unit: product.unit || 'piece',
     stock: product.stock_quantity || 0,
     isAvailable: (product.is_active === true) && (product.stock_quantity || 0) > 0,
-    categoryId: product.category_id || undefined
+    categoryId: product.category_id || undefined,
+    // products.images jsonb may hold { display, thumbnail } responsive variants
+    imageVariants: (() => {
+      const imgs = product.images as { display?: string; thumbnail?: string } | null | undefined
+      return imgs && (imgs.display || imgs.thumbnail)
+        ? { display: imgs.display, thumbnail: imgs.thumbnail }
+        : undefined
+    })()
   }))
 }
 

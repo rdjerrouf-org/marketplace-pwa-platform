@@ -130,6 +130,7 @@ export function ProductDetailView({ product, relatedProducts, tenant, locale }: 
               <ResponsiveImage
                 src={images[selectedImageIndex]}
                 alt={name}
+                variants={product.imageVariants}
                 className="w-full h-full object-cover"
                 sizes="(max-width: 1024px) 100vw, 600px"
                 priority

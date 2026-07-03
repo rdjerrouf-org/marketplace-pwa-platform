@@ -35,6 +35,8 @@ interface ProductFormData {
   is_featured: boolean
   is_active: boolean
   image_url?: string
+  // Responsive image variants (stored in products.images jsonb)
+  images?: { display: string; thumbnail: string } | null
 }
 
 /**
@@ -89,7 +91,8 @@ export default function ProductForm({
     weight: initialData?.weight || undefined,
     is_featured: initialData?.is_featured || false,
     is_active: initialData?.is_active !== false, // Default to true
-    image_url: initialData?.image_url || ''
+    image_url: initialData?.image_url || '',
+    images: initialData?.images ?? null
   })
 
   const [loading, setLoading] = useState(false)
@@ -443,7 +446,11 @@ export default function ProductForm({
         </label>
         <ImageUpload
           value={formData.image_url}
-          onChange={(url) => setFormData(prev => ({ ...prev, image_url: url }))}
+          onChange={(url, variants) => setFormData(prev => ({
+            ...prev,
+            image_url: url,
+            images: variants ?? null,
+          }))}
           bucket="product-images"
           folder="products"
           maxSize={5}
