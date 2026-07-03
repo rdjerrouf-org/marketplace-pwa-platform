@@ -7,6 +7,7 @@ import Link from 'next/link'
 import { FrontendProduct, getDisplayName, getDisplayDescription, formatPrice } from '@/lib/utils/product'
 import { useCartStore } from '@/lib/stores/cart'
 import { ProductCard } from './ProductCard'
+import { ResponsiveImage } from './ResponsiveImage'
 import { Button } from '@/components/ui/button'
 import { Database } from '@/lib/supabase/types'
 
@@ -64,7 +65,7 @@ export function ProductDetailView({ product, relatedProducts, tenant, locale }: 
   const description = getDisplayDescription(product, locale)
 
   // FrontendProduct uses imageUrl (single image); build an images array from it
-  const images = product.imageUrl ? [product.imageUrl] : ['/placeholder-product.jpg']
+  const images = product.imageUrl ? [product.imageUrl] : ['/images/product-placeholder.svg']
 
   const handleAddToCart = () => {
     // Pass the chosen variant (if any) so the cart line is variant-specific
@@ -126,12 +127,11 @@ export function ProductDetailView({ product, relatedProducts, tenant, locale }: 
           <div className={`space-y-4 ${isRTL ? 'lg:order-2' : ''}`}>
             {/* Main Image */}
             <div className="aspect-square bg-white rounded-lg overflow-hidden shadow-sm">
-              <Image
+              <ResponsiveImage
                 src={images[selectedImageIndex]}
                 alt={name}
-                width={600}
-                height={600}
                 className="w-full h-full object-cover"
+                sizes="(max-width: 1024px) 100vw, 600px"
                 priority
               />
             </div>
