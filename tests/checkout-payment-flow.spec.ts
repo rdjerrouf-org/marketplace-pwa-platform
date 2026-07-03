@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 test.describe('Checkout Payment Flow UI', () => {
   test.beforeEach(async ({ page }) => {
     // Navigate to Ahmed Store store
-    await page.goto('http://localhost:3000/stores/ahmed-store')
+    await page.goto('/stores/ahmed-store')
     await page.waitForLoadState('networkidle')
   })
 
@@ -57,7 +57,7 @@ test.describe('Checkout Payment Flow UI', () => {
 
   test('should display payment method selector on checkout page', async ({ page }) => {
     // Navigate directly to checkout (assuming cart has items from localStorage)
-    await page.goto('http://localhost:3000/stores/ahmed-store/checkout')
+    await page.goto('/stores/ahmed-store/checkout')
     await page.waitForLoadState('networkidle')
 
     // Check for payment method options
@@ -69,7 +69,7 @@ test.describe('Checkout Payment Flow UI', () => {
   })
 
   test('should show checkout form fields', async ({ page }) => {
-    await page.goto('http://localhost:3000/stores/ahmed-store/checkout')
+    await page.goto('/stores/ahmed-store/checkout')
     await page.waitForLoadState('networkidle')
 
     // Check for required form fields
@@ -81,7 +81,7 @@ test.describe('Checkout Payment Flow UI', () => {
   })
 
   test('should validate form before submission', async ({ page }) => {
-    await page.goto('http://localhost:3000/stores/ahmed-store/checkout')
+    await page.goto('/stores/ahmed-store/checkout')
     await page.waitForLoadState('networkidle')
     await page.waitForTimeout(1000)
 
@@ -103,7 +103,7 @@ test.describe('Checkout Payment Flow UI', () => {
 
   test('should complete checkout form with cash payment', async ({ page }) => {
     // First add a product to cart via API or localStorage
-    await page.goto('http://localhost:3000/stores/ahmed-store')
+    await page.goto('/stores/ahmed-store')
     await page.waitForLoadState('networkidle')
     await page.waitForTimeout(2000)
 
@@ -115,7 +115,7 @@ test.describe('Checkout Payment Flow UI', () => {
     }
 
     // Navigate to checkout
-    await page.goto('http://localhost:3000/stores/ahmed-store/checkout')
+    await page.goto('/stores/ahmed-store/checkout')
     await page.waitForLoadState('networkidle')
     await page.waitForTimeout(1000)
 
@@ -151,7 +151,7 @@ test.describe('Checkout Payment Flow UI', () => {
   })
 
   test('should show cart summary on checkout page', async ({ page }) => {
-    await page.goto('http://localhost:3000/stores/ahmed-store/checkout')
+    await page.goto('/stores/ahmed-store/checkout')
     await page.waitForLoadState('networkidle')
 
     // Look for cart summary elements

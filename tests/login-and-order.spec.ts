@@ -12,7 +12,7 @@ test.describe('Login and Order Flow', () => {
     console.log('🧪 Starting login and order test')
 
     // Navigate to sign in page
-    await page.goto('http://localhost:3001/stores/ahmed-store/auth/signin')
+    await page.goto('/stores/ahmed-store/auth/signin')
     await page.waitForLoadState('networkidle')
     console.log('🧪 On sign in page')
 
@@ -53,7 +53,7 @@ test.describe('Login and Order Flow', () => {
 
     // Navigate to checkout
     console.log('🧪 Navigating to checkout page...')
-    await page.goto('http://localhost:3001/stores/ahmed-store/checkout')
+    await page.goto('/stores/ahmed-store/checkout')
     await page.waitForURL('**/checkout', { timeout: 10000 })
     await page.waitForLoadState('networkidle')
     console.log('✅ On checkout page')

@@ -2,7 +2,7 @@ import { test } from '@playwright/test'
 
 test('check authentication session after login', async ({ page }) => {
   console.log('🔐 Navigating to sign-in page...')
-  await page.goto('http://localhost:3003/stores/ahmed-store/auth/signin')
+  await page.goto('/stores/ahmed-store/auth/signin')
 
   console.log('🔐 Filling credentials...')
   await page.fill('input[name="email"]', 'user1@example.com')

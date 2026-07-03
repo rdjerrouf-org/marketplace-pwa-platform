@@ -10,7 +10,7 @@ test.describe('Login Flow', () => {
     console.log('🧪 Starting login test')
 
     // Navigate to sign in page
-    await page.goto('http://localhost:3001/stores/ahmed-store/auth/signin')
+    await page.goto('/stores/ahmed-store/auth/signin')
     console.log('🧪 On sign in page')
 
     // Fill in credentials

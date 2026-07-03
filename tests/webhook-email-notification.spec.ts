@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test'
  * Tests the Chargily webhook integration and email notifications
  */
 
-const WEBHOOK_URL = 'http://localhost:3000/api/webhooks/chargily'
+const WEBHOOK_URL = '/api/webhooks/chargily'
 
 // Test order data (from seed.sql)
 const TEST_ORDER = {
